@@ -13,7 +13,7 @@ services:
       POSTGRES_PASSWORD: legaltech
       POSTGRES_DB: legaltech
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -42,16 +42,15 @@ services:
   migrate:
     build:
       context: ../..
-      dockerfile: apps/backend/identity/Dockerfile
+      dockerfile: apps/backend/migrate/Dockerfile
     container_name: legaltech-migrate
-    command: ["npx", "prisma", "migrate", "deploy", "--schema", "/app/packages/db/prisma/schema.prisma"]
-    working_dir: /app
     environment:
       DATABASE_URL: postgresql://legaltech:legaltech@postgres:5432/legaltech
     depends_on:
       postgres:
         condition: service_healthy
     restart: "no"
+
 
   identity:
     build:

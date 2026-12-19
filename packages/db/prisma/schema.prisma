@@ -1,0 +1,88 @@
+// Prisma schema — единая БД PostgreSQL для всех микросервисов монорепозитория.
+// Файл живёт в packages/db (общий пакет @legaltech/db), чтобы identity и org
+// использовали один и тот же сгенерированный клиент и одни модели.
+
+generator client {
+  provider = "prisma-client-js"
+  // Вывод в КОРНЕВОЙ node_modules монорепо, чтобы hoisted @prisma/client
+  // находил сгенерированный клиент из любого workspace-пакета
+  // (identity, org, gateway подключают один и тот же клиент).
+  output   = "../../../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ВАЖНО (для всех backend-сервисов): User.orgId — ЕДИНСТВЕННЫЙ источник
+// истины о «текущем контексте организации» пользователя (null = личный
+// кабинет). Таблица OrganizationMember используется ТОЛЬКО для ролей
+// (ADMIN/MEMBER) и истории членства; «текущую» организацию из неё НЕ
+// выводим. Это критично для RBAC в case/agreement-сервисах.
+model User {
+  id             String                @id @default(uuid())
+  email          String                @unique
+  passwordHash   String
+  fullName       String?
+  // Текущий контекст организации — единственный источник истины (см. комментарий над моделью).
+  orgId          String?
+  // Версия токенов пользователя. Инкрементируется при смене пароля:
+  // все ранее выданные refresh-токены несут старое значение tokenVersion
+  // в payload и отклоняются при сверке с текущим значением в БД
+  // (identity: auth.service.ts -> refresh()). После reset-password
+  // инвалидируются ВСЕ активные refresh-токены пользователя, а не
+  // только текущий. Access-токены живут 15 минут и протухают сами.
+  tokenVersion   Int                   @default(0)
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+  memberships    OrganizationMember[]
+  passwordResets PasswordResetToken[]
+  loginLogs      LoginLog[]
+}
+
+model PasswordResetToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  expiresAt DateTime
+  isUsed    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model LoginLog {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  ipAddress String?
+  userAgent String?
+  success   Boolean
+  createdAt DateTime @default(now())
+}
+
+model Organization {
+  id        String                @id @default(uuid())
+  name      String
+  apiKey    String                @unique
+  createdAt DateTime              @default(now())
+  members   OrganizationMember[]
+}
+
+model OrganizationMember {
+  id     String       @id @default(uuid())
+  userId String
+  orgId  String
+  role   String // 'ADMIN' | 'MEMBER'
+  user   User         @relation(fields: [userId], references: [id])
+  org    Organization @relation(fields: [orgId], references: [id])
+
+  @@unique([userId, orgId])
+}
+
+model RefreshTokenBlacklist {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}

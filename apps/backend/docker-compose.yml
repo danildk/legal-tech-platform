@@ -1,0 +1,122 @@
+# Docker Compose: PostgreSQL + RabbitMQ + миграции + identity + org + gateway.
+# Запуск: docker compose up --build
+# Gateway — единая точка входа: http://localhost:4000/api/...
+
+name: legaltech
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: legaltech-postgres
+    environment:
+      POSTGRES_USER: legaltech
+      POSTGRES_PASSWORD: legaltech
+      POSTGRES_DB: legaltech
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U legaltech -d legaltech"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: legaltech-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: legaltech
+      RABBITMQ_DEFAULT_PASS: legaltech
+    ports:
+      - "5672:5672"   # AMQP
+      - "15672:15672" # Management UI (http://localhost:15672, legaltech/legaltech)
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 10s
+      retries: 10
+
+  # Разовая задача: применить миграции Prisma до старта сервисов
+  migrate:
+    build:
+      context: ../..
+      dockerfile: apps/backend/identity/Dockerfile
+    container_name: legaltech-migrate
+    command: ["npx", "prisma", "migrate", "deploy", "--schema", "/app/packages/db/prisma/schema.prisma"]
+    working_dir: /app
+    environment:
+      DATABASE_URL: postgresql://legaltech:legaltech@postgres:5432/legaltech
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  identity:
+    build:
+      context: ../..
+      dockerfile: apps/backend/identity/Dockerfile
+    container_name: legaltech-identity
+    environment:
+      NODE_ENV: production
+      PORT: 4001
+      DATABASE_URL: postgresql://legaltech:legaltech@postgres:5432/legaltech
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-dev-access-secret-change-me}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-dev-refresh-secret-change-me}
+      RABBITMQ_URL: amqp://legaltech:legaltech@rabbitmq:5672
+      APP_URL: ${APP_URL:-http://localhost:4000}
+    ports:
+      - "4001:4001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  org:
+    build:
+      context: ../..
+      dockerfile: apps/backend/org/Dockerfile
+    container_name: legaltech-org
+    environment:
+      NODE_ENV: production
+      PORT: 4002
+      # ЕДИНАЯ БД и единый Prisma-клиент с identity (требование архитектуры)
+      DATABASE_URL: postgresql://legaltech:legaltech@postgres:5432/legaltech
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-dev-access-secret-change-me}
+    ports:
+      - "4002:4002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  gateway:
+    build:
+      context: ../..
+      dockerfile: apps/backend/gateway/Dockerfile
+    container_name: legaltech-gateway
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-dev-access-secret-change-me}
+      IDENTITY_URL: http://identity:4001
+      ORG_URL: http://org:4002
+      CASE_URL: http://case:4003
+      AGREEMENT_URL: http://agreement:4004
+      SCHEDULER_URL: http://scheduler:4005
+      COMM_URL: http://comm:4006
+    ports:
+      - "4000:4000"
+    depends_on:
+      - identity
+      - org
+    restart: unless-stopped
+
+volumes:
+  pgdata:

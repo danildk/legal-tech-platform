@@ -1,0 +1,22 @@
+{
+  "name": "legaltech-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Управление юридической практикой — монорепозиторий (identity, org, gateway)",
+  "workspaces": [
+    "packages/db",
+    "apps/backend/identity",
+    "apps/backend/org",
+    "apps/backend/gateway"
+  ],
+  "scripts": {
+    "build": "npm run build -w packages/db && npm run build -w apps/backend/identity && npm run build -w apps/backend/org && npm run build -w apps/backend/gateway",
+    "db:migrate": "npm run migrate:dev -w packages/db",
+    "dev:identity": "npm run dev -w apps/backend/identity",
+    "dev:org": "npm run dev -w apps/backend/org",
+    "dev:gateway": "npm run dev -w apps/backend/gateway"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

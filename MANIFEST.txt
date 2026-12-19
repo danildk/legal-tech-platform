@@ -1,0 +1,66 @@
+MANIFEST — реализация case (4003) + agreement (4004) + scheduler (4005) + comm (4006)
+Ветка: feature/case (от feature/auth, коммит 1143a029)
+===========================================================================
+
+ЧТО ВНУТРИ (91 файл — все новые и изменённые относительно feature/auth):
+
+НОВЫЕ СЕРВИСЫ
+  apps/backend/case/            — дела: CRUD, типизация personal/corporate,
+                                  статусы, заметки (автосохранение), папки,
+                                  файлы (multipart, uploads/{caseId}/),
+                                  строгие права доступа, события case_events
+  apps/backend/agreement/        — реестр соглашений: RBAC (админ — всё org,
+                                  сотрудник — своё), аудит изменений
+                                  (транзакция, запись на каждое поле),
+                                  событие agreement_events
+  apps/backend/scheduler/        — задачи CRUD + cron-воркер каждую минуту
+                                  (dueDate в ближайший час → task_reminder,
+                                  дедупликация reminderSentAt), слушатель
+                                  case_created → автозадача
+  apps/backend/comm/             — сообщения внутри организации, папки
+                                  inbox/sent, мягкое удаление, уведомления,
+                                  подписки на auth_events (email-заглушка),
+                                  scheduler_events, case_events,
+                                  agreement_events; публикация comm_events
+
+ИЗМЕНЁННЫЕ ФАЙЛЫ
+  package.json                  — +4 workspace, build/dev-скрипты
+  package-lock.json             — строго аддитивно: 4 workspace + multer
+                                  и его зависимости (busboy и пр.),
+                                  версии существующих пакетов не тронуты
+  packages/db/prisma/schema.prisma — +8 моделей (Case, Document, Folder,
+                                  Agreement, AgreementAudit, Task, Message,
+                                  Notification), модели первой команды не тронуты
+  packages/db/prisma/migrations/20261219074452_case_agreement_scheduler_comm_init/
+                                — миграция (проверена prisma migrate deploy
+                                  на чистой БД)
+  apps/backend/docker-compose.yml — +4 сервиса, volume case_uploads,
+                                  gateway depends_on (код gateway не менялся)
+  apps/backend/.env.example     — порты новых сервисов, UPLOADS_DIR/MAX_FILE_SIZE_MB
+  apps/backend/{identity,org,gateway}/Dockerfile — +4 COPY новых workspace'ов
+                                  и их сборка (по инструкции HANDOFF §5)
+
+НОВАЯ ДОКУМЕНТАЦИЯ
+  docs/BACKEND2-SERVICES.md     — контракты API всех 4 сервисов, правила RBAC,
+                                  события RabbitMQ, принятые решения — для
+                                  фронтенд-команды
+
+НЕ ТРОНУТО (по условию): identity/, org/, gateway/ (исходники),
+packages/db/prisma/migrations/{init,token_version}, единая БД.
+
+ПРОВЕРЕНО
+  • tsc --noEmit (strict): 0 ошибок в 4 сервисах; рабочая сборка tsc
+  • prisma migrate deploy на чистой БД — все 3 миграции применяются
+  • smoke-тест на реальной PostgreSQL: 117/117 проверок
+    (RBAC всех веток, аудит, файлы, cron, папки, сообщения, уведомления,
+    контракт ошибок {error} на русском)
+  • RabbitMQ-публикации устойчивы к недоступности брокера (ретраи в фоне),
+    подписки — с автореконнектом
+  • package-lock диффт строго аддитивный (никакого дрейфа версий)
+
+Ключевые решения сверх ТЗ (обоснование — docs/BACKEND2-SERVICES.md):
+  • Task.reminderSentAt — защита от повторных напоминаний cron-воркером
+  • Case.folder — обратная связь Folder.cases (без неё схема не валидна)
+  • orgId/role читаются свежими из БД (не из устаревших claims токена)
+  • уведомления живут под /api/messages/notifications (gateway не трогаем)
+  • удаление дела с соглашениями — понятная 400, а не FK-ошибка 500

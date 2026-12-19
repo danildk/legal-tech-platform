@@ -86,3 +86,180 @@ model RefreshTokenBlacklist {
   expiresAt DateTime
   createdAt DateTime @default(now())
 }
+
+// ============================================================================
+// Модели второй команды бэка (case 4003 / agreement 4004 / scheduler 4005 /
+// comm 4006). Существующие модели выше НЕ менялись. Связи с User/Organization
+// — плоские строковые FK без Prisma-отношений (требование HANDOFF §1:
+// не менять модели первой команды, JOIN'ить вручную).
+// ============================================================================
+
+// --- Case-сервис (порт 4003) -------------------------------------------------
+
+// FR-CASE-01, FR-CASE-02: дела с типизацией и статусами.
+// Права доступа (FR-CASE-02): personal виден только владельцу (userId),
+// corporate — владельцу и всем членам организации (orgId); редактировать/
+// удалять может владелец либо администратор той же организации.
+model Case {
+  id        String    @id @default(uuid())
+  title     String
+  // 'personal' | 'corporate'
+  type      String
+  // 'new' | 'in_progress' | 'paused' | 'completed'
+  status    String    @default("new")
+  // Заметки с автосохранением (FR-CASE-03): фронт дебаунсит, бэк — просто PATCH
+  notes     String?   @db.Text
+  // Владелец дела (создатель). Плоский FK на User.id — без Prisma-relation
+  userId    String
+  // Для corporate-дел — организация; для personal всегда null
+  orgId     String?
+  folderId  String?
+  folder    Folder?   @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  documents  Document[]
+  agreements Agreement[]
+  tasks      Task[]
+
+  @@index([userId])
+  @@index([orgId])
+  @@index([folderId])
+}
+
+// FR-CASE-04: файлы дела. Хранение локальное: uploads/{caseId}/ на диске
+// case-сервиса, в БД — только метаданные. При удалении дела (Cascade)
+// файлы снимаются с диска сервисом явно (Prisma-каскад БД не трогает ФС).
+model Document {
+  id        String   @id @default(uuid())
+  caseId    String
+  case      Case     @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  fileName  String
+  // Относительный URL отдачи: /api/cases/{caseId}/documents/{id}
+  fileUrl   String
+  fileSize  Int
+  mimeType  String
+  createdAt DateTime @default(now())
+
+  @@index([caseId])
+}
+
+// Папки для группировки личных дел пользователя (принадлежат пользователю).
+// При удалении папки дела сохраняются: folderId у них сбрасывается (SetNull).
+model Folder {
+  id        String   @id @default(uuid())
+  name      String
+  userId    String
+  createdAt DateTime @default(now())
+
+  cases Case[]
+
+  @@index([userId])
+}
+
+// --- Agreement-сервис (порт 4004) ---------------------------------------------
+
+// FR 4.1: табличный реестр соглашений. RBAC (FR 4.2): админ организации
+// видит/редактирует все соглашения своей организации (orgId), сотрудник —
+// только созданные им самим (userId).
+model Agreement {
+  id            String    @id @default(uuid())
+  number        String
+  caseId        String
+  case          Case      @relation(fields: [caseId], references: [id])
+  clientName    String
+  clientDetails String?   @db.Text
+  subject       String    @db.Text
+  startDate     DateTime
+  endDate       DateTime?
+  // 'active' | 'expired'
+  status        String
+  // Автор записи (кто завёл в реестре)
+  userId        String
+  orgId         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  audits AgreementAudit[]
+
+  @@index([caseId])
+  @@index([orgId])
+  @@index([userId])
+}
+
+// FR 4.3: аудит изменений. При каждом PATCH сравниваются старое и новое
+// значения по каждому изменённому полю — по одной записи на поле.
+model AgreementAudit {
+  id          String    @id @default(uuid())
+  agreementId String
+  agreement   Agreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+  field       String
+  oldValue    String?   @db.Text
+  newValue    String?   @db.Text
+  userId      String
+  timestamp   DateTime  @default(now())
+
+  @@index([agreementId])
+}
+
+// --- Scheduler-сервис (порт 4005) ----------------------------------------------
+
+// FR 3.1, FR 3.2: задачи пользователя. Cron-воркер каждую минуту ищет задачи
+// с dueDate в ближайший час и публикует task_reminder в RabbitMQ;
+// reminderSentAt защищает от повторных уведомлений об одной и той же задаче
+// (помечается в момент успешной публикации).
+model Task {
+  id             String    @id @default(uuid())
+  title          String
+  description    String?   @db.Text
+  dueDate        DateTime?
+  caseId         String?
+  case           Case?     @relation(fields: [caseId], references: [id], onDelete: SetNull)
+  userId         String
+  isCompleted    Boolean   @default(false)
+  // Метка последней отправки напоминания cron-воркером (null — ещё не напоминали)
+  reminderSentAt DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([caseId])
+  @@index([dueDate])
+}
+
+// --- Comm-сервис (порт 4006) ----------------------------------------------------
+
+// FR 6.1, FR 6.2: внутренние сообщения между сотрудниками ОДНОЙ организации.
+// Мягкое удаление: отправитель и получатель удаляют каждый у себя; когда
+// удалено обеими сторонами — запись вычищается сервисом физически.
+model Message {
+  id                String   @id @default(uuid())
+  fromUserId        String
+  toUserId          String
+  subject           String
+  body              String   @db.Text
+  isRead            Boolean  @default(false)
+  isDeletedBySender Boolean  @default(false)
+  isDeletedByReceiver Boolean @default(false)
+  createdAt         DateTime @default(now())
+
+  @@index([toUserId])
+  @@index([fromUserId])
+}
+
+// Уведомления пользователя: порождаются comm-сервисом из событий RabbitMQ
+// (task_reminder, case_status_changed, agreement_updated) и из собственных
+// событий (message_received). metadata — JSON с деталями события (id сущности и т.п.).
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  // 'task_reminder' | 'case_status_changed' | 'message_received' | 'agreement_updated'
+  type      String
+  title     String
+  message   String   @db.Text
+  isRead    Boolean  @default(false)
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}

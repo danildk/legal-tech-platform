@@ -69,24 +69,24 @@ docker compose down
 
 ### 4.2. Веб-приложение
 
-В отдельном терминале из корня репозитория:
+Из корня репозитория выполните команды по порядку:
 
 ```powershell
-npm run dev -w apps/web
+npm install
+npm run typecheck:shared
+npm run typecheck:web
+npm run typecheck:mobile
+npm run dev:web
 ```
 
-Адрес разработки: `http://localhost:5173`.
+`npm install` устанавливает зависимости всех workspace-пакетов, включая веб, мобильное приложение и shared. Команды `typecheck` проверяют TypeScript; последняя запускает веб-приложение. Адрес разработки: `http://localhost:5173`.
+
+Для работы запросов нужен запущенный API на `http://localhost:4000/api`: запустите бэкенд через Docker Compose или отдельно mock API (`node scripts/mock-api.mjs` из корня). Не запускайте mock API одновременно с бэкендом: оба используют порт 4000.
 
 При необходимости задайте API URL в `apps/web/.env.local`:
 
 ```dotenv
 VITE_API_URL=http://localhost:4000/api
-```
-
-Для демонстрации без настоящего бэкенда можно запустить из корня:
-
-```powershell
-node scripts/mock-api.mjs
 ```
 
 Демо-учётные данные: `demo@example.com` / `Demo2026` / ключ организации `DEMO24`.

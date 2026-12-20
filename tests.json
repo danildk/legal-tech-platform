@@ -1,0 +1,1349 @@
+{
+  "cases": [],
+  "suites": [
+    {
+      "id": 5,
+      "title": "Управление доступом и организацией",
+      "description": null,
+      "preconditions": null,
+      "suites": [
+        {
+          "id": 1,
+          "title": "Управление учетной записью юриста",
+          "description": null,
+          "preconditions": null,
+          "suites": [
+            {
+              "id": 2,
+              "title": "Аутентификация и сессии",
+              "description": null,
+              "preconditions": null,
+              "suites": [],
+              "cases": [
+                {
+                  "id": 1,
+                  "title": "[AUTH][Solo] Вход по валидной паре Email и пароль",
+                  "description": "Проверка успешной авторизации пользователя с валидными учетными данными.",
+                  "preconditions": "1. Пользователь не авторизован в системе.\n2. Пользователь находится на странице экрана входа.\n3. В базе данных существует аккаунт с email: `test@test.com` и паролем `Password123!`.",
+                  "postconditions": "Пользователь успешно авторизован. В системе создана безопасная сессия (JWT токен). Пользователь перенаправлен на главный экран (Дашборд).",
+                  "priority": "high",
+                  "severity": "blocker",
+                  "type": "functional",
+                  "behavior": "positive",
+                  "automation": "to-be-automated",
+                  "status": "actual",
+                  "is_flaky": "no",
+                  "layer": "unknown",
+                  "milestone": null,
+                  "custom_fields": [],
+                  "steps_type": "classic",
+                  "steps": [
+                    {"position": 1, "action": "Открыта страницу авторизации.", "expected_result": "Отображается форма входа. Кнопка Войти неактивна.", "data": "", "steps": []},
+                    {"position": 2, "action": "Ввести в поле Email валидный адрес.", "expected_result": "", "data": "test@test.com", "steps": []},
+                    {"position": 3, "action": "Ввести в поле Пароль.", "expected_result": "Ошибок валидации нет, кнопка Войти становится активной.", "data": "Password123!", "steps": []},
+                    {"position": 4, "action": "Нажать кнопку Войти.", "expected_result": "Авторизация успешна, генерируется JWT-токен. Происходит редирект на главный экран (Дашборд).", "data": "", "steps": []}
+                  ],
+                  "tags": ["auth", "solo", "login"],
+                  "params": [],
+                  "is_muted": "no"
+                },
+                {
+                  "id": 2,
+                  "title": "[AUTH][Solo] Вход по невалидному формату Email",
+                  "description": "Проверка валидации поля Email на неверные форматы.",
+                  "preconditions": "1. Пользователь не авторизован в системе.\n2. Пользователь находится на странице экрана входа.\n3. В базе данных существует аккаунт с email: `test@test.com` и паролем `Password123!`.",
+                  "postconditions": "Авторизации не произошло, система выдает подсказку о неверном формате почты.",
+                  "priority": "high",
+                  "severity": "blocker",
+                  "type": "functional",
+                  "behavior": "negative",
+                  "automation": "to-be-automated",
+                  "status": "actual",
+                  "is_flaky": "no",
+                  "layer": "unknown",
+                  "milestone": null,
+                  "custom_fields": [],
+                  "steps_type": "classic",
+                  "steps": [
+                    {"position": 1, "action": "Открыта страницу авторизации.", "expected_result": "Отображается форма входа. Кнопка Войти неактивна.", "data": "", "steps": []},
+                    {"position": 2, "action": "Ввести в поле Email невалидный адрес.", "expected_result": "Система выдает подсказку, что почта введена в неверном формате.", "data": "", "steps": []}
+                  ],
+                  "tags": ["auth", "solo", "validation"],
+                  "params": [
+                    {"name": "invalid_email", "values": ["testtest.com", "test@test", ".test@test.com", "test.@test.com", "test@test..com", "test@test.com.", "test @test.com", "test@testcom", "test\t@test.com", "test\n@test.com", "тест@test.com", "' OR '1'='1", "test@test.com; DROP TABLE users;"]}
+                  ],
+                  "is_muted": "no"
+                },
+                {
+                  "id": 4,
+                  "title": "[AUTH][Solo] Вход по невалидному паролю",
+                  "description": "Проверка валидации поля Пароль на неверные значения.",
+                  "preconditions": "1. Пользователь не авторизован в системе.\n2. Пользователь находится на странице экрана входа.\n3. В базе данных существует аккаунт с email: `test@test.com` и паролем `Password123!`.",
+                  "postconditions": "Авторизации не произошло, система выдает ошибку.",
+                  "priority": "high",
+                  "severity": "blocker",
+                  "type": "functional",
+                  "behavior": "negative",
+                  "automation": "to-be-automated",
+                  "status": "actual",
+                  "is_flaky": "no",
+                  "layer": "unknown",
+                  "milestone": null,
+                  "custom_fields": [],
+                  "steps_type": "classic",
+                  "steps": [
+                    {"position": 1, "action": "Открыта страницу авторизации.", "expected_result": "Отображается форма входа. Кнопка Войти неактивна.", "data": "", "steps": []},
+                    {"position": 2, "action": "Ввести в поле Email валидный адрес.", "expected_result": "", "data": "test@test.com", "steps": []},
+                    {"position": 3, "action": "Ввести в поле Пароль невалидное значение.", "expected_result": "Система выдает подсказку, что данные неверны.", "data": "", "steps": []}
+                  ],
+                  "tags": ["auth", "solo", "validation"],
+                  "params": [
+                    {"name": "invalid_password", "values": ["\t", "\n", "' OR '1'='1", "пароль123", "123456", "Password123!", "Password123!", "1234567", "a".repeat(65), "", "123456 pass"]}
+                  ],
+                  "is_muted": "no"
+                },
+                {
+                  "id": 5,
+                  "title": "[AUTH][Solo] Вход по несуществующей паре Email и пароль",
+                  "description": "Проверка попытки авторизации пользователя с несуществующими учетными данными.",
+                  "preconditions": "1. Пользователь не авторизован в системе.\n2. Пользователь находится на странице экрана входа.\n3. В базе данных существует аккаунт с email: `test@test.com` и паролем `Password123!`.",
+                  "postconditions": "Авторизации не произошло, система выдает ошибку, не уточняя, что именно не подходит.",
+                  "priority": "high",
+                  "severity": "blocker",
+                  "type": "functional",
+                  "behavior": "negative",
+                  "automation": "to-be-automated",
+                  "status": "actual",
+                  "is_flaky": "no",
+                  "layer": "unknown",
+                  "milestone": null,
+                  "custom_fields": [],
+                  "steps_type": "classic",
+                  "steps": [
+                    {"position": 1, "action": "Открыта страницу авторизации.", "expected_result": "Отображается форма входа. Кнопка Войти неактивна.", "data": "", "steps": []},
+                    {"position": 2, "action": "Ввести в поле Email валидный адрес, не существующий в базе.", "expected_result": "", "data": "nonexistent@test.com", "steps": []},
+                    {"position": 3, "action": "Ввести в поле Пароль неверный пароль.", "expected_result": "Ошибок валидации нет, кнопка Войти становится активной.", "data": "WrongPassword123!", "steps": []},
+                    {"position": 4, "action": "Нажать кнопку Войти.", "expected_result": "Авторизации не происходит, система выдает подсказку, что данные неверны, не уточняя, что именно не подходит.", "data": "", "steps": []}
+                  ],
+                  "tags": ["auth", "solo", "negative"],
+                  "params": [],
+                  "is_muted": "no"
+                },
+                {
+                  "id": 13,
+                  "title": "[AUTH][Solo] Вход с валидным Email и неверным паролем (существующий пользователь)",
+                  "description": "Проверка, что для существующего пользователя с неверным паролем система не раскрывает, существует ли email.",
+                  "preconditions": "1. Пользователь не авторизован.\n2. Пользователь на экране входа.\n3. В БД существует аккаунт `test@test.com` / `Password123!`.",
+                  "postconditions": "Авторизации не произошло, сообщение об ошибке не раскрывает существование email.",
+                  "priority": "high",
+                  "severity": "major",
+                  "type": "functional",
+                  "behavior": "negative",
+                  "automation": "to-be-automated",
+                  "status": "actual",
+                  "is_flaky": "no",
+                  "layer": "unknown",
+                  "milestone": null,
+                  "custom_fields": [],
+                  "steps_type": "classic",
+                  "steps": [
+                    {"position": 1, "action": "Ввести в поле Email существующий адрес.", "expected_result": "", "data": "test@test.com", "steps": []},
+                    {"position": 2, "action": "Ввести неверный пароль.", "expected_result": "", "data": "WrongPassword123!", "steps": []},
+                    {"position": 3, "action": "Нажать кнопку Войти.", "expected_result": "Авторизация не выполнена. Сообщение об ошибке идентично сообщению для несуществующего email (не раскрывает наличие аккаунта).", "data": "", "steps": []}
+                  ],
+                  "tags": ["auth", "solo", "security"],
+                  "params": [],
+                  "is_muted": "no"
+                },
+                {
+                  "id": 14,
+                  "title": "[AUTH][Solo] Вход с пустыми полями Email и Пароль",
+                  "description": "Проверка поведения кнопки Войти и валидации при пустых полях.",
+                  "preconditions": "1. Пользователь не авторизован.\n2. Пользователь на экране входа.",
+                  "postconditions": "Авторизация не выполнена, кнопка Войти неактивна либо выдается ошибка обязательности полей.",
+                  "priority": "medium",
+                  "severity": "minor",
+                  "type": "functional",
+                  "behavior": "negative",
+                  "automation": "to-be-automated",
+                  "status": "actual",
+                  "is_flaky": "no",
+                  "layer": "unknown",
+                  "milestone": null,
+                  "custom_fields": [],
+                  "steps_type": "classic",
+                  "steps": [
+                    {"position": 1, "action": "Оставить поля Email и Пароль пустыми.", "expected_result": "Кнопка Войти неактивна или при нажатии выдается ошибка обязательности полей.", "data": "", "steps": []}
+                  ],
+                  "tags": ["auth", "solo", "validation"],
+                  "params": [],
+                  "is_muted": "no"
+                },
+                {
+                  "id": 15,
+                  "title": "[AUTH][Solo] Вход с заблокированным аккаунтом",
+                  "description": "Проверка, что заблокированный аккаунт не может авторизоваться.",
+                  "preconditions": "1. Пользователь не авторизован.\n2. В БД существует аккаунт `blocked@test.com` со статусом blocked и валидным паролем.",
+                  "postconditions": "Авторизация не выполнена, система сообщает о блокировке.",
+                  "priority": "high",
+                  "severity": "major",
+                  "type": "functional",
+                  "behavior": "negative",
+                  "automation": "to-be-automated",
+                  "status": "actual",
+                  "is_flaky": "no",
+                  "layer": "unknown",
+                  "milestone": null,
+                  "custom_fields": [],
+                  "steps_type": "classic",
+                  "steps": [
+                    {"position": 1, "action": "Ввести email заблокированного аккаунта и валидный пароль.", "expected_result": "", "data": "blocked@test.com / Password123!", "steps": []},
+                    {"position": 2, "action": "Нажать кнопку Войти.", "expected_result": "Авторизация не выполнена, система сообщает о блокировке аккаунта.", "data": "", "steps": []}
+                  ],
+                  "tags": ["auth", "solo", "negative"],
+                  "params": [],
+                  "is_muted": "no"
+                },
+                {
+                  "id": 16,
+                  "title": "[AUTH][Solo] Выход из системы и инвалидация сессии",
+                  "description": "Проверка, что после выхода JWT-токен больше не принимается.",
+                  "preconditions": "1. Пользователь авторизован, получен JWT.\n2. Пользователь на главном экране.",
+                  "postconditions": "Сессия завершена, токен инвалидирован, повторный запрос с этим токеном возвращает 401.",
+                  "priority": "high",
+                  "severity": "major",
+                  "type": "functional",
+                  "behavior": "positive",
+                  "automation": "to-be-automated",
+                  "status": "actual",
+                  "is_flaky": "no",
+                  "layer": "unknown",
+                  "milestone": null,
+                  "custom_fields": [],
+                  "steps_type": "classic",
+                  "steps": [
+                    {"position": 1, "action": "Нажать кнопку Выйти.", "expected_result": "Пользователь перенаправлен на экран входа, локальное хранилище токена очищено.", "data": "", "steps": []},
+                    {"position": 2, "action": "Повторить запрос к защищенному API с ранее выданным токеном.", "expected_result": "Сервер возвращает 401 Unauthorized.", "data": "", "steps": []}
+                  ],
+                  "tags": ["auth", "solo", "session"],
+                  "params": [],
+                  "is_muted": "no"
+                },
+                {
+                  "id": 6,
+                  "title": "[AUTH][Recovery] Запрос сброса пароля на валидный Email",
+                  "description": "Проверка формы «Забыли пароль?».",
+                  "preconditions": "1. Пользователь не авторизован в системе.\n2. Пользователь находится на странице экрана входа.\n3. В базе данных существует аккаунт с email: `test@test.com` и паролем `Password123!`.",
+                  "postconditions": "Сброс пароля успешно осуществляется.",
+                  "priority": "medium",
+                  "severity": "major",
+                  "type": "other",
+                  "behavior": "positive",
+                  "automation": "to-be-automated",
+                  "status": "actual",
+                  "is_flaky": "no",
+                  "layer": "unknown",
+                  "milestone": null,
+                  "custom_fields": [],
+                  "steps_type": "classic",
+                  "steps": [
+                    {"position": 1, "action": "Нажать «Забыли пароль?».", "expected_result": "Форма входа меняется на форму запроса сброса пароля.", "data": "", "steps": []},
+                    {"position": 2, "action": "Ввести валидный Email и нажать кнопку Отправить.", "expected_result": "Запрос отправляется. На почте появляется сообщение для сброса пароля. В БД вносится токен для сброса.", "data": "test@test.com", "steps": []}
+                  ],
+                  "tags": ["auth", "recovery"],
+                  "params": [],
+                  "is_muted": "no"
+                },
+                {
+                  "id": 7,
+                  "title": "[AUTH][Recovery] Запрос сброса пароля на невалидный Email",
+                  "description": "Проверка формы «Забыли пароль?».",
+                  "preconditions": "1. Пользователь не авторизован в системе.\n2. Пользователь находится на странице экрана входа.\n3. В базе данных существует аккаунт с email: `test@test.com` и паролем `Password123!`.",
+                  "postconditions": "Система выдает сообщение об ошибке.",
+                  "priority": "medium",
+                  "severity": "major",
+                  "type": "other",
+                  "behavior": "negative",
+                  "automation": "to-be-automated",
+                  "status": "actual",
+                  "is_flaky": "no",
+                  "layer": "unknown",
+                  "milestone": null,
+                  "custom_fields": [],
+                  "steps_type": "classic",
+                  "steps": [
+                    {"position": 1, "action": "Нажать «Забыли пароль?».", "expected_result": "Форма входа меняется на форму запроса сброса пароля.", "data": "", "steps": []},
+                    {"position": 2, "action": "Ввести невалидный Email и нажать кнопку Отправить.", "expected_result": "Запрос не отправляется. Система выдает подсказку, что почта неверного формата.", "data": "", "steps": []}
+                  ],
+                  "tags": ["auth", "recovery", "validation"],
+                  "params": [
+                    {"name": "invalid_email", "values": ["testtest.com", "test@test", ".test@test.com", "test.@test.com", "test@test..com", "test@test.com.", "test @test.com", "test@testcom", "тест@test.com", "' OR '1'='1"]}
+                  ],
+                  "is_muted": "no"
+                },
+                {
+                  "id": 8,
+                  "title": "[AUTH][Recovery] Запрос сброса пароля на незарегистрированный Email",
+                  "description": "Проверка формы «Забыли пароль?».",
+                  "preconditions": "1. Пользователь не авторизован в системе.\n2. Пользователь находится на странице экрана входа.\n3. В базе данных существует аккаунт с email: `test@test.com` и паролем `Password123!`.",
+                  "postconditions": "Система выдает сообщение об ошибке, не раскрывая существование аккаунта.",
+                  "priority": "medium",
+                  "severity": "major",
+                  "type": "other",
+                  "behavior": "negative",
+                  "automation": "to-be-automated",
+                  "status": "actual",
+                  "is_flaky": "no",
+                  "layer": "unknown",
+                  "milestone": null,
+                  "custom_fields": [],
+                  "steps_type": "classic",
+                  "steps": [
+                    {"position": 1, "action": "Нажать «Забыли пароль?».", "expected_result": "Форма входа меняется на форму запроса сброса пароля.", "data": "", "steps": []},
+                    {"position": 2, "action": "Ввести валидный по формату, но незарегистрированный Email и нажать Отправить.", "expected_result": "Запрос не отправляется. Система выдает подсказку, что аккаунт, привязанный к данной почте, не найден.", "data": "notregistered@test.com", "steps": []}
+                  ],
+                  "tags": ["auth", "recovery", "negative"],
+                  "params": [],
+                  "is_muted": "no"
+                },
+                {
+                  "id": 17,
+                  "title": "[AUTH][Recovery] Повторное использование токена сброса пароля",
+                  "description": "Проверка, что токен сброса одноразовый.",
+                  "preconditions": "1. Пользователь не авторизован.\n2. Выполнен запрос сброса пароля для `test@test.com`, токен получен и уже использован один раз.",
+                  "postconditions": "Повторное использование токена отклонено, пароль не изменяется.",
+                  "priority": "medium",
+                  "severity": "major",
+                  "type": "functional",
+                  "behavior": "negative",
+                  "automation": "to-be-automated",
+                  "status": "actual",
+                  "is_flaky": "no",
+                  "layer": "unknown",
+                  "milestone": null,
+                  "custom_fields": [],
+                  "steps_type": "classic",
+                  "steps": [
+                    {"position": 1, "action": "Повторно открыть ссылку с уже использованным токеном сброса.", "expected_result": "Система сообщает, что токен недействителен или истек.", "data": "", "steps": []}
+                  ],
+                  "tags": ["auth", "recovery", "security"],
+                  "params": [],
+                  "is_muted": "no"
+                },
+                {
+                  "id": 18,
+                  "title": "[AUTH][Recovery] Использование просроченного токена сброса пароля",
+                  "description": "Проверка истечения срока действия токена сброса.",
+                  "preconditions": "1. Пользователь не авторизован.\n2. Выполнен запрос сброса пароля, токен существует, но срок его действия истек.",
+                  "postconditions": "Токен отклонен, пароль не изменяется.",
+                  "priority": "medium",
+                  "severity": "major",
+                  "type": "functional",
+                  "behavior": "negative",
+                  "automation": "to-be-automated",
+                  "status": "actual",
+                  "is_flaky": "no",
+                  "layer": "unknown",
+                  "milestone": null,
+                  "custom_fields": [],
+                  "steps_type": "classic",
+                  "steps": [
+                    {"position": 1, "action": "Открыть ссылку с просроченным токеном сброса.", "expected_result": "Система сообщает, что срок действия ссылки истек, предлагает запросить сброс повторно.", "data": "", "steps": []}
+                  ],
+                  "tags": ["auth", "recovery", "security"],
+                  "params": [],
+                  "is_muted": "no"
+                }
+              ]
+            },
+            {
+              "id": 24,
+              "title": "Регистрация",
+              "description": null,
+              "preconditions": null,
+              "suites": [],
+              "cases": [
+                {
+                  "id": 9,
+                  "title": "[AUTH][Solo] Успешная регистрация нового пользователя",
+                  "description": "Проверка корректной работы регистрации нового пользователя с валидными данными.",
+                  "preconditions": "Пользователь не авторизован и находится в форме регистрации. Пользователя с email `newuser@test.com` нет в БД.",
+                  "postconditions": "Пользователь создан в БД в статусе ожидания подтверждения почты, письмо отправлено.",
+                  "priority": "high",
+                  "severity": "blocker",
+                  "type": "functional",
+                  "behavior": "positive",
+                  "automation": "to-be-automated",
+                  "status": "actual",
+                  "is_flaky": "no",
+                  "layer": "unknown",
+                  "milestone": null,
+                  "custom_fields": [],
+                  "steps_type": "classic",
+                  "steps": [
+                    {"position": 1, "action": "Ввести ФИО.", "expected_result": "", "data": "Иванов Иван Иванович", "steps": []},
+                    {"position": 2, "action": "Ввести Email.", "expected_result": "", "data": "newuser@test.com", "steps": []},
+                    {"position": 3, "action": "Ввести Пароль и Подтверждение пароля.", "expected_result": "Поля заполнены, символы в поле пароля скрыты.", "data": "Password123!", "steps": []},
+                    {"position": 4, "action": "Нажать кнопку «Зарегистрироваться».", "expected_result": "Отправка запроса на сервер. Новый пользователь создан в БД, ожидает подтверждения почты. Аккаунт заблокирован до подтверждения почты. Создан токен для подтверждения, письмо отправлено на указанную почту. Если почта не подтверждается в течении дня, запись будет удалена.", "data": "", "steps": []}
+                  ],
+                  "tags": ["auth", "solo", "registration"],
+                  "params": [],
+                  "is_muted": "no"
+                },
+                {
+                  "id": 10,
+                  "title": "[AUTH][Corp] Успешная регистрация в корпоративном пространстве с ключом организации",
+                  "description": "Проверка регистрации пользователя в корпоративном пространстве по ключу организации.",
+                  "preconditions": "1. Пользователь не авторизован и находится в форме регистрации.\n2. В БД существует организация с валидным ключом доступа `ORG-KEY-001`.\n3. Пользователя с email `corpuser@test.com` нет в БД.",
+                  "postconditions": "Пользователь создан и привязан к организации, статус ожидания подтверждения почты.",
+                  "priority": "high",
+                  "severity": "major",
+                  "type": "functional",
+                  "behavior": "positive",
+                  "automation": "to-be-automated",
+                  "status": "actual",
+                  "is_flaky": "no",
+                  "layer": "unknown",
+                  "milestone": null,
+                  "custom_fields": [],
+                  "steps_type": "classic",
+                  "steps": [
+                    {"position": 1, "action": "Ввести ФИО.", "expected_result": "", "data": "Петров Петр Петрович", "steps": []},
+                    {"position": 2, "action": "Ввести Email.", "expected_result": "", "data": "corpuser@test.com", "steps": []},
+                    {"position": 3, "action": "Ввести Пароль и Подтверждение пароля.", "expected_result": "Поля заполнены, символы скрыты.", "data": "Password123!", "steps": []},
+                    {"position": 4, "action": "Ввести ключ организации.", "expected_result": "Ключ принят, отображается название организации.", "data": "ORG-KEY-001", "steps": []},
+                    {"position": 5, "action": "Нажать кнопку «Зарегистрироваться».", "expected_result": "Пользователь создан в БД, привязан к организации, ожидает подтверждения почты. Письмо отправлено.", "data": "", "steps": []}
+                  ],
+                  "tags": ["auth", "corp", "registration"],
+                  "params": [],
+                  "is_muted": "no"
+                },
+                {
+                  "id": 19,
+                  "title": "[AUTH][Corp] Регистрация с невалидным ключом организации",
+                  "description": "Проверка отказа регистрации в корпоративном пространстве при неверном ключе.",
+                  "preconditions": "1. Пользователь не авторизован и находится в форме регистрации.\n2. Пользователя с email `corpuser2@test.com` нет в БД.",
+                  "postconditions": "Пользователь не создан, система выдает ошибку ключа.",
+                  "priority": "high",
+                  "severity": "major",
+                  "type": "functional",
+                  "behavior": "negative",
+                  "automation": "to-be-automated",
+                  "status": "actual",
+                  "is_flaky": "no",
+                  "layer": "unknown",
+                  "milestone": null,
+                  "custom_fields": [],
+                  "steps_type": "classic",
+                  "steps": [
+                    {"position": 1, "action": "Заполнить ФИО, Email, Пароль и Подтверждение пароля валидными данными.", "expected_result": "", "data": "corpuser2@test.com / Password123!", "steps": []},
+                    {"position": 2, "action": "Ввести невалидный ключ организации.", "expected_result": "", "data": "INVALID-KEY", "steps": []},
+                    {"position": 3, "action": "Нажать кнопку «Зарегистрироваться».", "expected_result": "Регистрация не выполнена, система сообщает, что ключ организации недействителен.", "data": "", "steps": []}
+                  ],
+                  "tags": ["auth", "corp", "negative"],
+                  "params": [],
+                  "is_muted": "no"
+                },
+                {
+                  "id": 11,
+                  "title": "[AUTH][Solo] Подтверждение почты",
+                  "description": "Проверка корректной работы подтверждения почты.",
+                  "preconditions": "Пользователь `newuser@test.com` есть в БД. Почта не подтверждена, стоит флаг. Письмо отправлено.",
+                  "postconditions": "Флаг меняется на verified, аккаунт разблокирован, можно авторизоваться.",
+                  "priority": "high",
+                  "severity": "blocker",
+                  "type": "functional",
+                  "behavior": "positive",
+                  "automation": "to-be-automated",
+                  "status": "actual",
+                  "is_flaky": "no",
+                  "layer": "unknown",
+                  "milestone": null,
+                  "custom_fields": [],
+                  "steps_type": "classic",
+                  "steps": [
+                    {"position": 1, "action": "Открыть письмо, нажать `Подтвердить почту`.", "expected_result": "Флаг меняется на `verified`, аккаунт разблокирован, можно авторизоваться.", "data": "", "steps": []}
+                  ],
+                  "tags": ["auth", "solo", "email"],
+                  "params": [],
+                  "is_muted": "no"
+                },
+                {
+                  "id": 20,
+                  "title": "[AUTH][Solo] Подтверждение почты по просроченному токену",
+                  "description": "Проверка, что просроченный токен подтверждения не активирует аккаунт.",
+                  "preconditions": "Пользователь `newuser@test.com` есть в БД, почта не подтверждена, токен подтверждения истек (более суток).",
+                  "postconditions": "Аккаунт не активирован, система сообщает об истечении срока.",
+                  "priority": "medium",
+                  "severity": "major",
+                  "type": "functional",
+                  "behavior": "negative",
+                  "automation": "to-be-automated",
+                  "status": "actual",
+                  "is_flaky": "no",
+                  "layer": "unknown",
+                  "milestone": null,
+                  "custom_fields": [],
+                  "steps_type": "classic",
+                  "steps": [
+                    {"position": 1, "action": "Открыть письмо с просроченным токеном и нажать `Подтвердить почту`.", "expected_result": "Система сообщает, что срок действия ссылки истек, аккаунт не активирован.", "data": "", "steps": []}
+                  ],
+                  "tags": ["auth", "solo", "email", "negative"],
+                  "params": [],
+                  "is_muted": "no"
+                },
+                {
+                  "id": 21,
+                  "title": "[AUTH][Solo] Повторное подтверждение почты",
+                  "description": "Проверка, что повторное использование токена подтверждения не вызывает ошибок и не меняет состояние.",
+                  "preconditions": "Пользователь `newuser@test.com` уже подтвержден (флаг verified), токен использован один раз.",
+                  "postconditions": "Повторное подтверждение отклонено или идемпотентно, состояние аккаунта не меняется.",
+                  "priority": "low",
+                  "severity": "minor",
+                  "type": "functional",
+                  "behavior": "negative",
+                  "automation": "to-be-automated",
+                  "status": "actual",
+                  "is_flaky": "no",
+                  "layer": "unknown",
+                  "milestone": null,
+                  "custom_fields": [],
+                  "steps_type": "classic",
+                  "steps": [
+                    {"position": 1, "action": "Повторно открыть ссылку подтверждения.", "expected_result": "Система сообщает, что почта уже подтверждена или токен недействителен.", "data": "", "steps": []}
+                  ],
+                  "tags": ["auth", "solo", "email", "negative"],
+                  "params": [],
+                  "is_muted": "no"
+                },
+                {
+                  "id": 12,
+                  "title": "[AUTH][Solo] Регистрация с невалидными данными",
+                  "description": "Проверка попытки регистрации пользователя с невалидными учетными данными (формат email, пароль, дубликат).",
+                  "preconditions": "Пользователь не авторизован и находится в форме регистрации. Пользователь с email `newuser@test.com` есть в БД.",
+                  "postconditions": "Пользователь не создан, кнопка «Зарегистрироваться» неактивна до исправления полей, система выдает подсказки.",
+                  "priority": "high",
+                  "severity": "blocker",
+                  "type": "functional",
+                  "behavior": "negative",
+                  "automation": "to-be-automated",
+                  "status": "actual",
+                  "is_flaky": "no",
+                  "layer": "unknown",
+                  "milestone": null,
+                  "custom_fields": [],
+                  "steps_type": "classic",
+                  "steps": [
+                    {"position": 1, "action": "Ввести ФИО.", "expected_result": "", "data": "Иванов Иван Иванович", "steps": []},
+                    {"position": 2, "action": "Ввести невалидный Email.", "expected_result": "Система выдает подсказку, что именно не так (уже существует / недопустимый формат).", "data": "", "steps": []},
+                    {"position": 3, "action": "Ввести невалидный Пароль.", "expected_result": "Система выдает подсказку: слишком короткий пароль, слишком длинный, недопустимые символы и т.д.", "data": "", "steps": []},
+                    {"position": 4, "action": "Нажать кнопку «Зарегистрироваться».", "expected_result": "Кнопка неактивна до исправления всех полей. Регистрация не выполнена.", "data": "", "steps": []}
+                  ],
+                  "tags": ["auth", "solo", "registration", "validation"],
+                  "params": [
+                    {"name": "invalid_email", "values": ["newuser@test.com", "testtest.com", "test@test", ".test@test.com", "test.@test.com", "test@test..com", "test@test.com.", "test @test.com", "test@testcom", "тест@test.com", "' OR '1'='1"]},
+                    {"name": "invalid_password", "values": ["\t", "\n", "' OR '1'='1", "пароль123", "1234567", "a".repeat(65), "", "123456 pass", "12345678", "abcdefgh"]}
+                  ],
+                  "is_muted": "no"
+                }
+              ]
+            }
+          ],
+          "cases": []
+        },
+        {
+          "id": 3,
+          "title": "Мультитенантность и привязка к организации",
+          "description": null,
+          "preconditions": null,
+          "suites": [
+            {
+              "id": 4,
+              "title": "Механизм ключей доступа",
+              "description": null,
+              "preconditions": null,
+              "suites": [],
+              "cases": [
+                {
+                  "id": 22,
+                  "title": "[ORG] Генерация ключа доступа организации",
+                  "description": "Проверка создания ключа доступа администратором организации.",
+                  "preconditions": "1. Пользователь авторизован как администратор организации.\n2. Организация существует.",
+                  "postconditions": "Ключ создан, отображается в списке ключей, имеет срок действия.",
+                  "priority": "high",
+                  "severity": "major",
+                  "type": "functional",
+                  "behavior": "positive",
+                  "automation": "to-be-automated",
+                  "status": "actual",
+                  "is_flaky": "no",
+                  "layer": "unknown",
+                  "milestone": null,
+                  "custom_fields": [],
+                  "steps_type": "classic",
+                  "steps": [
+                    {"position": 1, "action": "Открыть раздел управления ключами организации.", "expected_result": "Отображается список ключей.", "data": "", "steps": []},
+                    {"position": 2, "action": "Нажать «Создать ключ».", "expected_result": "Создан новый уникальный ключ, отображается в списке.", "data": "", "steps": []}
+                  ],
+                  "tags": ["org", "keys"],
+                  "params": [],
+                  "is_muted": "no"
+                },
+                {
+                  "id": 23,
+                  "title": "[ORG] Отзыв ключа доступа организации",
+                  "description": "Проверка отзыва ключа и отказа регистрации по отозванному ключу.",
+                  "preconditions": "1. Пользователь авторизован как администратор организации.\n2. Существует активный ключ `ORG-KEY-002`.",
+                  "postconditions": "Ключ отозван, регистрация по нему невозможна.",
+                  "priority": "high",
+                  "severity": "major",
+                  "type": "functional",
+                  "behavior": "positive",
+                  "automation": "to-be-automated",
+                  "status": "actual",
+                  "is_flaky": "no",
+                  "layer": "unknown",
+                  "milestone": null,
+                  "custom_fields": [],
+                  "steps_type": "classic",
+                  "steps": [
+                    {"position": 1, "action": "Отозвать ключ `ORG-KEY-002`.", "expected_result": "Ключ помечен как отозванный.", "data": "", "steps": []},
+                    {"position": 2, "action": "Попытаться зарегистрироваться с этим ключом.", "expected_result": "Регистрация отклонена, ключ недействителен.", "data": "", "steps": []}
+                  ],
+                  "tags": ["org", "keys", "negative"],
+                  "params": [],
+                  "is_muted": "no"
+                }
+              ]
+            }
+          ],
+          "cases": []
+        }
+      ],
+      "cases": []
+    },
+    {
+      "id": 6,
+      "title": "CASE MANAGEMENT",
+      "description": null,
+      "preconditions": null,
+      "suites": [
+        {
+          "id": 7,
+          "title": "Структурирование и реестр дел",
+          "description": null,
+          "preconditions": null,
+          "suites": [
+            {
+              "id": 8,
+              "title": "Управление делами (CRUD)",
+              "description": null,
+              "preconditions": null,
+              "suites": [],
+              "cases": [
+                {
+                  "id": 24,
+                  "title": "[CASE] Создание дела",
+                  "description": "Проверка создания нового дела в реестре.",
+                  "preconditions": "Пользователь авторизован, имеет права на создание дел.",
+                  "postconditions": "Дело создано, отображается в реестре, присвоен уникальный номер.",
+                  "priority": "high",
+                  "severity": "blocker",
+                  "type": "functional",
+                  "behavior": "positive",
+                  "automation": "to-be-automated",
+                  "status": "actual",
+                  "is_flaky": "no",
+                  "layer": "unknown",
+                  "milestone": null,
+                  "custom_fields": [],
+                  "steps_type": "classic",
+                  "steps": [
+                    {"position": 1, "action": "Нажать «Создать дело».", "expected_result": "Открыта форма создания дела.", "data": "", "steps": []},
+                    {"position": 2, "action": "Заполнить обязательные поля (наименование, клиент, тип).", "expected_result": "Поля заполнены.", "data": "", "steps": []},
+                    {"position": 3, "action": "Сохранить дело.", "expected_result": "Дело создано, открыта карточка дела, номер присвоен.", "data": "", "steps": []}
+                  ],
+                  "tags": ["case", "crud"],
+                  "params": [],
+                  "is_muted": "no"
+                },
+                {
+                  "id": 25,
+                  "title": "[CASE] Редактирование дела",
+                  "description": "Проверка изменения данных дела.",
+                  "preconditions": "Пользователь авторизован, существует дело.",
+                  "postconditions": "Изменения сохранены, отображаются в карточке и реестре.",
+                  "priority": "medium",
+                  "severity": "major",
+                  "type": "functional",
+                  "behavior": "positive",
+                  "automation": "to-be-automated",
+                  "status": "actual",
+                  "is_flaky": "no",
+                  "layer": "unknown",
+                  "milestone": null,
+                  "custom_fields": [],
+                  "steps_type": "classic",
+                  "steps": [
+                    {"position": 1, "action": "Открыть карточку дела.", "expected_result": "Карточка открыта.", "data": "", "steps": []},
+                    {"position": 2, "action": "Изменить наименование и сохранить.", "expected_result": "Изменения сохранены.", "data": "", "steps": []}
+                  ],
+                  "tags": ["case", "crud"],
+                  "params": [],
+                  "is_muted": "no"
+                },
+                {
+                  "id": 26,
+                  "title": "[CASE] Удаление дела",
+                  "description": "Проверка удаления дела.",
+                  "preconditions": "Пользователь авторизован, существует дело, которое можно удалить.",
+                  "postconditions": "Дело удалено или помечено как архивное, отсутствует в активном реестре.",
+                  "priority": "medium",
+                  "severity": "major",
+                  "type": "functional",
+                  "behavior": "positive",
+                  "automation": "to-be-automated",
+                  "status": "actual",
+                  "is_flaky": "no",
+                  "layer": "unknown",
+                  "milestone": null,
+                  "custom_fields": [],
+                  "steps_type": "classic",
+                  "steps": [
+                    {"position": 1, "action": "Открыть карточку дела и нажать «Удалить».", "expected_result": "Появляется подтверждение удаления.", "data": "", "steps": []},
+                    {"position": 2, "action": "Подтвердить удаление.", "expected_result": "Дело удалено, возврат к реестру.", "data": "", "steps": []}
+                  ],
+                  "tags": ["case", "crud"],
+                  "params": [],
+                  "is_muted": "no"
+                },
+                {
+                  "id": 27,
+                  "title": "[CASE] Создание дела без обязательных полей",
+                  "description": "Проверка валидации обязательных полей при создании дела.",
+                  "preconditions": "Пользователь авторизован, открыта форма создания дела.",
+                  "postconditions": "Дело не создано, отображаются ошибки валидации.",
+                  "priority": "medium",
+                  "severity": "major",
+                  "type": "functional",
+                  "behavior": "negative",
+                  "automation": "to-be-automated",
+                  "status": "actual",
+                  "is_flaky": "no",
+                  "layer": "unknown",
+                  "milestone": null,
+                  "custom_fields": [],
+                  "steps_type": "classic",
+                  "steps": [
+                    {"position": 1, "action": "Оставить обязательные поля пустыми и нажать «Сохранить».", "expected_result": "Дело не создано, поля подсвечены, отображаются сообщения об обязательности.", "data": "", "steps": []}
+                  ],
+                  "tags": ["case", "crud", "validation"],
+                  "params": [],
+                  "is_muted": "no"
+                }
+              ]
+            },
+            {
+              "id": 9,
+              "title": "Папки и иерархия",
+              "description": null,
+              "preconditions": null,
+              "suites": [],
+              "cases": [
+                {
+                  "id": 28,
+                  "title": "[CASE] Создание папки и вложенной папки",
+                  "description": "Проверка иерархии папок в реестре дел.",
+                  "preconditions": "Пользователь авторизован, открыт реестр дел.",
+                  "postconditions": "Папка и вложенная папка созданы, отображаются в дереве.",
+                  "priority": "medium",
+                  "severity": "major",
+                  "type": "functional",
+                  "behavior": "positive",
+                  "automation": "to-be-automated",
+                  "status": "actual",
+                  "is_flaky": "no",
+                  "layer": "unknown",
+                  "milestone": null,
+                  "custom_fields": [],
+                  "steps_type": "classic",
+                  "steps": [
+                    {"position": 1, "action": "Создать папку «Клиенты».", "expected_result": "Папка создана.", "data": "", "steps": []},
+                    {"position": 2, "action": "Внутри папки «Клиенты» создать вложенную папку «Иванов».", "expected_result": "Вложенная папка создана, отображается в дереве.", "data": "", "steps": []}
+                  ],
+                  "tags": ["case", "folders"],
+                  "params": [],
+                  "is_muted": "no"
+                },
+                {
+                  "id": 29,
+                  "title": "[CASE] Перемещение дела между папками",
+                  "description": "Проверка перемещения дела в другую папку.",
+                  "preconditions": "Пользователь авторизован, существуют две папки и дело в первой.",
+                  "postconditions": "Дело перемещено во вторую папку, реестр обновлен.",
+                  "priority": "medium",
+                  "severity": "major",
+                  "type": "functional",
+                  "behavior": "positive",
+                  "automation": "to-be-automated",
+                  "status": "actual",
+                  "is_flaky": "no",
+                  "layer": "unknown",
+                  "milestone": null,
+                  "custom_fields": [],
+                  "steps_type": "classic",
+                  "steps": [
+                    {"position": 1, "action": "Переместить дело из папки A в папку B.", "expected_result": "Дело отображается в папке B и отсутствует в папке A.", "data": "", "steps": []}
+                  ],
+                  "tags": ["case", "folders"],
+                  "params": [],
+                  "is_muted": "no"
+                }
+              ]
+            }
+          ],
+          "cases": []
+        },
+        {
+          "id": 10,
+          "title": "Карточка дела и документооборот",
+          "description": null,
+          "preconditions": null,
+          "suites": [
+            {
+              "id": 11,
+              "title": "Прикрепление материалов",
+              "description": null,
+              "preconditions": null,
+              "suites": [],
+              "cases": [
+                {
+                  "id": 30,
+                  "title": "[CASE] Прикрепление файла к делу",
+                  "description": "Проверка загрузки файла в карточку дела.",
+                  "preconditions": "Пользователь авторизован, существует дело.",
+                  "postconditions": "Файл прикреплен, отображается в списке материалов дела.",
+                  "priority": "high",
+                  "severity": "major",
+                  "type": "functional",
+                  "behavior": "positive",
+                  "automation": "to-be-automated",
+                  "status": "actual",
+                  "is_flaky": "no",
+                  "layer": "unknown",
+                  "milestone": null,
+                  "custom_fields": [],
+                  "steps_type": "classic",
+                  "steps": [
+                    {"position": 1, "action": "Открыть карточку дела, нажать «Прикрепить файл».", "expected_result": "Открыт диалог выбора файла.", "data": "", "steps": []},
+                    {"position": 2, "action": "Выбрать файл допустимого формата и размера, подтвердить.", "expected_result": "Файл загружен, отображается в списке материалов.", "data": "dogovor.pdf", "steps": []}
+                  ],
+                  "tags": ["case", "documents"],
+                  "params": [],
+                  "is_muted": "no"
+                },
+                {
+                  "id": 31,
+                  "title": "[CASE] Прикрепление файла недопустимого формата",
+                  "description": "Проверка валидации формата файла.",
+                  "preconditions": "Пользователь авторизован, существует дело.",
+                  "postconditions": "Файл не загружен, отображается ошибка формата.",
+                  "priority": "medium",
+                  "severity": "major",
+                  "type": "functional",
+                  "behavior": "negative",
+                  "automation": "to-be-automated",
+                  "status": "actual",
+                  "is_flaky": "no",
+                  "layer": "unknown",
+                  "milestone": null,
+                  "custom_fields": [],
+                  "steps_type": "classic",
+                  "steps": [
+                    {"position": 1, "action": "Попытаться прикрепить файл недопустимого формата.", "expected_result": "Файл не загружен, система сообщает о недопустимом формате.", "data": "malware.exe", "steps": []}
+                  ],
+                  "tags": ["case", "documents", "validation"],
+                  "params": [],
+                  "is_muted": "no"
+                },
+                {
+                  "id": 32,
+                  "title": "[CASE] Прикрепление файла превышающего лимит размера",
+                  "description": "Проверка ограничения размера файла.",
+                  "preconditions": "Пользователь авторизован, существует дело, лимит размера файла известен.",
+                  "postconditions": "Файл не загружен, отображается ошибка размера.",
+                  "priority": "medium",
+                  "severity": "major",
+                  "type": "functional",
+                  "behavior": "negative",
+                  "automation": "to-be-automated",
+                  "status": "actual",
+                  "is_flaky": "no",
+                  "layer": "unknown",
+                  "milestone": null,
+                  "custom_fields": [],
+                  "steps_type": "classic",
+                  "steps": [
+                    {"position": 1, "action": "Попытаться прикрепить файл размером больше лимита.", "expected_result": "Файл не загружен, система сообщает о превышении лимита.", "data": "file_over_limit.pdf", "steps": []}
+                  ],
+                  "tags": ["case", "documents", "validation"],
+                  "params": [],
+                  "is_muted": "no"
+                }
+              ]
+            }
+          ],
+          "cases": []
+        }
+      ],
+      "cases": []
+    },
+    {
+      "id": 12,
+      "title": "Соглашения и ордера",
+      "description": null,
+      "preconditions": null,
+      "suites": [
+        {
+          "id": 13,
+          "title": "Реестр адвокатских соглашений",
+          "description": null,
+          "preconditions": null,
+          "suites": [
+            {
+              "id": 14,
+              "title": "Журнал учета адвокатских соглашений",
+              "description": null,
+              "preconditions": null,
+              "suites": [],
+              "cases": [
+                {
+                  "id": 33,
+                  "title": "[AGREEMENT] Создание адвокатского соглашения",
+                  "description": "Проверка создания соглашения и записи в журнал учета.",
+                  "preconditions": "Пользователь авторизован, имеет права на создание соглашений.",
+                  "postconditions": "Соглашение создано, запись добавлена в журнал учета.",
+                  "priority": "high",
+                  "severity": "blocker",
+                  "type": "functional",
+                  "behavior": "positive",
+                  "automation": "to-be-automated",
+                  "status": "actual",
+                  "is_flaky": "no",
+                  "layer": "unknown",
+                  "milestone": null,
+                  "custom_fields": [],
+                  "steps_type": "classic",
+                  "steps": [
+                    {"position": 1, "action": "Создать соглашение, заполнить обязательные поля.", "expected_result": "Соглашение сохранено, присвоен номер.", "data": "", "steps": []},
+                    {"position": 2, "action": "Открыть журнал учета соглашений.", "expected_result": "Запись о соглашении присутствует в журнале.", "data": "", "steps": []}
+                  ],
+                  "tags": ["agreement", "journal"],
+                  "params": [],
+                  "is_muted": "no"
+                },
+                {
+                  "id": 34,
+                  "title": "[AGREEMENT] Создание соглашения без обязательных полей",
+                  "description": "Проверка валидации обязательных полей соглашения.",
+                  "preconditions": "Пользователь авторизован, открыта форма создания соглашения.",
+                  "postconditions": "Соглашение не создано, отображаются ошибки валидации.",
+                  "priority": "medium",
+                  "severity": "major",
+                  "type": "functional",
+                  "behavior": "negative",
+                  "automation": "to-be-automated",
+                  "status": "actual",
+                  "is_flaky": "no",
+                  "layer": "unknown",
+                  "milestone": null,
+                  "custom_fields": [],
+                  "steps_type": "classic",
+                  "steps": [
+                    {"position": 1, "action": "Оставить обязательные поля пустыми и сохранить.", "expected_result": "Соглашение не создано, поля подсвечены.", "data": "", "steps": []}
+                  ],
+                  "tags": ["agreement", "validation"],
+                  "params": [],
+                  "is_muted": "no"
+                }
+              ]
+            }
+          ],
+          "cases": []
+        },
+        {
+          "id": 15,
+          "title": "Модуль ордеров",
+          "description": null,
+          "preconditions": null,
+          "suites": [],
+          "cases": [
+            {
+              "id": 35,
+              "title": "[ORDER] Создание ордера",
+              "description": "Проверка создания ордера.",
+              "preconditions": "Пользователь авторизован, имеет права на создание ордеров.",
+              "postconditions": "Ордер создан, отображается в реестре ордеров.",
+              "priority": "high",
+              "severity": "major",
+              "type": "functional",
+              "behavior": "positive",
+              "automation": "to-be-automated",
+              "status": "actual",
+              "is_flaky": "no",
+              "layer": "unknown",
+              "milestone": null,
+              "custom_fields": [],
+              "steps_type": "classic",
+              "steps": [
+                {"position": 1, "action": "Создать ордер, заполнить обязательные поля.", "expected_result": "Ордер сохранен, присвоен номер.", "data": "", "steps": []}
+              ],
+              "tags": ["order"],
+              "params": [],
+              "is_muted": "no"
+            },
+            {
+              "id": 36,
+              "title": "[ORDER] Создание ордера без обязательных полей",
+              "description": "Проверка валидации обязательных полей ордера.",
+              "preconditions": "Пользователь авторизован, открыта форма создания ордера.",
+              "postconditions": "Ордер не создан, отображаются ошибки валидации.",
+              "priority": "medium",
+              "severity": "major",
+              "type": "functional",
+              "behavior": "negative",
+              "automation": "to-be-automated",
+              "status": "actual",
+              "is_flaky": "no",
+              "layer": "unknown",
+              "milestone": null,
+              "custom_fields": [],
+              "steps_type": "classic",
+              "steps": [
+                {"position": 1, "action": "Оставить обязательные поля пустыми и сохранить.", "expected_result": "Ордер не создан, поля подсвечены.", "data": "", "steps": []}
+              ],
+              "tags": ["order", "validation"],
+              "params": [],
+              "is_muted": "no"
+            }
+          ]
+        }
+      ],
+      "cases": []
+    },
+    {
+      "id": 16,
+      "title": "Расписание",
+      "description": null,
+      "preconditions": null,
+      "suites": [
+        {
+          "id": 17,
+          "title": "Календарь и дедлайны",
+          "description": null,
+          "preconditions": null,
+          "suites": [],
+          "cases": [
+            {
+              "id": 37,
+              "title": "[CALENDAR] Создание события в календаре",
+              "description": "Проверка создания события/встречи в календаре.",
+              "preconditions": "Пользователь авторизован, открыт календарь.",
+              "postconditions": "Событие создано и отображается в календаре.",
+              "priority": "medium",
+              "severity": "major",
+              "type": "functional",
+              "behavior": "positive",
+              "automation": "to-be-automated",
+              "status": "actual",
+              "is_flaky": "no",
+              "layer": "unknown",
+              "milestone": null,
+              "custom_fields": [],
+              "steps_type": "classic",
+              "steps": [
+                {"position": 1, "action": "Создать событие на выбранную дату и время.", "expected_result": "Событие отображается в календаре.", "data": "", "steps": []}
+              ],
+              "tags": ["calendar"],
+              "params": [],
+              "is_muted": "no"
+            },
+            {
+              "id": 38,
+              "title": "[CALENDAR] Создание события с некорректным временем",
+              "description": "Проверка валидации времени события.",
+              "preconditions": "Пользователь авторизован, открыта форма создания события.",
+              "postconditions": "Событие не создано, отображается ошибка валидации.",
+              "priority": "medium",
+              "severity": "major",
+              "type": "functional",
+              "behavior": "negative",
+              "automation": "to-be-automated",
+              "status": "actual",
+              "is_flaky": "no",
+              "layer": "unknown",
+              "milestone": null,
+              "custom_fields": [],
+              "steps_type": "classic",
+              "steps": [
+                {"position": 1, "action": "Указать время окончания раньше времени начала.", "expected_result": "Система выдает ошибку, событие не создано.", "data": "", "steps": []}
+              ],
+              "tags": ["calendar", "validation"],
+              "params": [],
+              "is_muted": "no"
+            },
+            {
+              "id": 39,
+              "title": "[CALENDAR] Дедлайн задачи и уведомление",
+              "description": "Проверка установки дедлайна и получения уведомления.",
+              "preconditions": "Пользователь авторизован, существует задача.",
+              "postconditions": "Дедлайн установлен, уведомление отправлено.",
+              "priority": "medium",
+              "severity": "major",
+              "type": "functional",
+              "behavior": "positive",
+              "automation": "is-not-automated",
+              "status": "actual",
+              "is_flaky": "no",
+              "layer": "unknown",
+              "milestone": null,
+              "custom_fields": [],
+              "steps_type": "classic",
+              "steps": [
+                {"position": 1, "action": "Установить дедлайн задачи на ближайшее время.", "expected_result": "Дедлайн сохранен.", "data": "", "steps": []},
+                {"position": 2, "action": "Дождаться наступления дедлайна.", "expected_result": "Пользователю отправлено уведомление.", "data": "", "steps": []}
+              ],
+              "tags": ["calendar", "notifications"],
+              "params": [],
+              "is_muted": "no"
+            }
+          ]
+        }
+      ],
+      "cases": []
+    },
+    {
+      "id": 18,
+      "title": "Корпоративная коммуникация",
+      "description": null,
+      "preconditions": null,
+      "suites": [
+        {
+          "id": 19,
+          "title": "Мессенджер и уведомления",
+          "description": null,
+          "preconditions": null,
+          "suites": [],
+          "cases": [
+            {
+              "id": 40,
+              "title": "[MESSENGER] Отправка сообщения в чате",
+              "description": "Проверка отправки сообщения.",
+              "preconditions": "Пользователь авторизован, существует чат с собеседником.",
+              "postconditions": "Сообщение доставлено и отображается в чате.",
+              "priority": "medium",
+              "severity": "major",
+              "type": "functional",
+              "behavior": "positive",
+              "automation": "to-be-automated",
+              "status": "actual",
+              "is_flaky": "no",
+              "layer": "unknown",
+              "milestone": null,
+              "custom_fields": [],
+              "steps_type": "classic",
+              "steps": [
+                {"position": 1, "action": "Открыть чат и отправить сообщение.", "expected_result": "Сообщение отображается в чате.", "data": "Тестовое сообщение", "steps": []}
+              ],
+              "tags": ["messenger"],
+              "params": [],
+              "is_muted": "no"
+            },
+            {
+              "id": 41,
+              "title": "[MESSENGER] Отправка пустого сообщения",
+              "description": "Проверка валидации пустого сообщения.",
+              "preconditions": "Пользователь авторизован, открыт чат.",
+              "postconditions": "Пустое сообщение не отправлено.",
+              "priority": "low",
+              "severity": "minor",
+              "type": "functional",
+              "behavior": "negative",
+              "automation": "to-be-automated",
+              "status": "actual",
+              "is_flaky": "no",
+              "layer": "unknown",
+              "milestone": null,
+              "custom_fields": [],
+              "steps_type": "classic",
+              "steps": [
+                {"position": 1, "action": "Попытаться отправить пустое сообщение.", "expected_result": "Сообщение не отправлено, кнопка отправки неактивна или выдается ошибка.", "data": "", "steps": []}
+              ],
+              "tags": ["messenger", "validation"],
+              "params": [],
+              "is_muted": "no"
+            },
+            {
+              "id": 42,
+              "title": "[NOTIFICATIONS] Получение уведомления о новом сообщении",
+              "description": "Проверка доставки уведомления получателю.",
+              "preconditions": "Пользователь авторизован, существует чат, второй пользователь отправляет сообщение.",
+              "postconditions": "Уведомление получено и отображается.",
+              "priority": "medium",
+              "severity": "major",
+              "type": "functional",
+              "behavior": "positive",
+              "automation": "is-not-automated",
+              "status": "actual",
+              "is_flaky": "no",
+              "layer": "unknown",
+              "milestone": null,
+              "custom_fields": [],
+              "steps_type": "classic",
+              "steps": [
+                {"position": 1, "action": "Отправить сообщение другому пользователю.", "expected_result": "У получателя появляется уведомление о новом сообщении.", "data": "", "steps": []}
+              ],
+              "tags": ["messenger", "notifications"],
+              "params": [],
+              "is_muted": "no"
+            }
+          ]
+        }
+      ],
+      "cases": []
+    },
+    {
+      "id": 20,
+      "title": "Интеграционный уровень системы",
+      "description": null,
+      "preconditions": null,
+      "suites": [
+        {
+          "id": 21,
+          "title": "Межсервисное взаимодействие",
+          "description": null,
+          "preconditions": null,
+          "suites": [],
+          "cases": [
+            {
+              "id": 43,
+              "title": "[INTEGRATION] Успешный вызов внешнего сервиса",
+              "description": "Проверка интеграции с внешним сервисом при доступности.",
+              "preconditions": "Пользователь авторизован, внешний сервис доступен.",
+              "postconditions": "Запрос выполнен, ответ обработан.",
+              "priority": "high",
+              "severity": "major",
+              "type": "integration",
+              "behavior": "positive",
+              "automation": "to-be-automated",
+              "status": "actual",
+              "is_flaky": "no",
+              "layer": "unknown",
+              "milestone": null,
+              "custom_fields": [],
+              "steps_type": "classic",
+              "steps": [
+                {"position": 1, "action": "Инициировать операцию, требующую вызова внешнего сервиса.", "expected_result": "Сервис вернул успешный ответ, данные обработаны.", "data": "", "steps": []}
+              ],
+              "tags": ["integration"],
+              "params": [],
+              "is_muted": "no"
+            },
+            {
+              "id": 44,
+              "title": "[INTEGRATION] Обработка недоступности внешнего сервиса",
+              "description": "Проверка поведения системы при недоступности внешнего сервиса.",
+              "preconditions": "Пользователь авторизован, внешний сервис недоступен (эмуляция таймаута/500).",
+              "postconditions": "Система корректно обрабатывает ошибку, пользователь получает понятное сообщение.",
+              "priority": "high",
+              "severity": "major",
+              "type": "integration",
+              "behavior": "negative",
+              "automation": "to-be-automated",
+              "status": "actual",
+              "is_flaky": "no",
+              "layer": "unknown",
+              "milestone": null,
+              "custom_fields": [],
+              "steps_type": "classic",
+              "steps": [
+                {"position": 1, "action": "Инициировать операцию при недоступном внешнем сервисе.", "expected_result": "Система не зависает, отображает сообщение об ошибке, логирует инцидент.", "data": "", "steps": []}
+              ],
+              "tags": ["integration", "negative"],
+              "params": [],
+              "is_muted": "no"
+            }
+          ]
+        }
+      ],
+      "cases": []
+    },
+    {
+      "id": 22,
+      "title": "Нефункциональное тестирование",
+      "description": null,
+      "preconditions": null,
+      "suites": [
+        {
+          "id": 23,
+          "title": "Производительность и интерфейс",
+          "description": null,
+          "preconditions": null,
+          "suites": [],
+          "cases": [
+            {
+              "id": 45,
+              "title": "[PERF] Время отклика экрана входа",
+              "description": "Проверка времени загрузки экрана входа.",
+              "preconditions": "Пользователь не авторизован, окружение тестовое.",
+              "postconditions": "Экран входа загружается в пределах целевого SLA.",
+              "priority": "medium",
+              "severity": "minor",
+              "type": "performance",
+              "behavior": "positive",
+              "automation": "to-be-automated",
+              "status": "actual",
+              "is_flaky": "no",
+              "layer": "unknown",
+              "milestone": null,
+              "custom_fields": [],
+              "steps_type": "classic",
+              "steps": [
+                {"position": 1, "action": "Открыть экран входа и замерить время до полной загрузки.", "expected_result": "Время загрузки не превышает целевого SLA (например, 2 с).", "data": "", "steps": []}
+              ],
+              "tags": ["performance"],
+              "params": [],
+              "is_muted": "no"
+            },
+            {
+              "id": 46,
+              "title": "[UI] Адаптивность экрана входа на мобильном разрешении",
+              "description": "Проверка отображения формы входа на мобильном устройстве.",
+              "preconditions": "Пользователь не авторизован, открыт эмулятор мобильного устройства.",
+              "postconditions": "Форма входа корректно отображается, элементы доступны.",
+              "priority": "medium",
+              "severity": "minor",
+              "type": "ui",
+              "behavior": "positive",
+              "automation": "is-not-automated",
+              "status": "actual",
+              "is_flaky": "no",
+              "layer": "unknown",
+              "milestone": null,
+              "custom_fields": [],
+              "steps_type": "classic",
+              "steps": [
+                {"position": 1, "action": "Открыть экран входа на мобильном разрешении.", "expected_result": "Все элементы формы видны, нет горизонтальной прокрутки, кнопки доступны.", "data": "", "steps": []}
+              ],
+              "tags": ["ui", "responsive"],
+              "params": [],
+              "is_muted": "no"
+            }
+          ]
+        }
+      ],
+      "cases": []
+    }
+  ],
+  "cases": []
+}

@@ -75,7 +75,7 @@ export default function ResetPasswordPage() {
     return (
       <div className="min-h-dvh bg-canvas">
         <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 py-10">
-          <div className="rounded-2xl border border-line bg-paper p-6 text-center shadow-[0_2px_3px_#28352105] sm:p-8">
+          <div className="rounded-2xl border border-line bg-paper p-6 text-center shadow-[0_2px_3px_color-mix(in_srgb,var(--c-shadow)_5%,transparent)] sm:p-8">
             <h1 className="font-editorial text-2xl font-medium tracking-tight">
               Ссылка недействительна
             </h1>
@@ -96,7 +96,7 @@ export default function ResetPasswordPage() {
     return (
       <div className="min-h-dvh bg-canvas">
         <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 py-10">
-          <div className="rounded-2xl border border-line bg-paper p-6 text-center shadow-[0_2px_3px_#28352105] sm:p-8">
+          <div className="rounded-2xl border border-line bg-paper p-6 text-center shadow-[0_2px_3px_color-mix(in_srgb,var(--c-shadow)_5%,transparent)] sm:p-8">
             <span className="mx-auto mb-4 grid size-12 place-items-center rounded-full bg-leaf text-olive">
               <Icon name="check" size={24} />
             </span>
@@ -118,7 +118,7 @@ export default function ResetPasswordPage() {
   return (
     <div className="min-h-dvh bg-canvas">
       <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 py-10">
-        <div className="rounded-2xl border border-line bg-paper p-6 shadow-[0_2px_3px_#28352105] sm:p-8">
+        <div className="rounded-2xl border border-line bg-paper p-6 shadow-[0_2px_3px_color-mix(in_srgb,var(--c-shadow)_5%,transparent)] sm:p-8">
           <h1 className="font-editorial text-3xl leading-tight font-medium tracking-tight">
             Новый пароль
           </h1>
@@ -151,7 +151,7 @@ export default function ResetPasswordPage() {
             </FormField>
 
             {serverError !== '' && (
-              <p role="alert" className="text-sm text-[#8c3a2e]">
+              <p role="alert" className="text-sm text-[var(--c-danger)]">
                 {serverError}
               </p>
             )}

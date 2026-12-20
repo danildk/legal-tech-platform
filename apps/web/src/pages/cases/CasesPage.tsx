@@ -115,7 +115,6 @@ export default function CasesPage() {
     <>
       <PageHeading
         title="Дела"
-        text="Находите, создавайте и ведите дела в одном журнале."
         action={
           <Button icon="plus" onClick={() => setCreateOpen(true)}>
             Создать дело
@@ -163,7 +162,7 @@ export default function CasesPage() {
           )}
         </div>
 
-        <div className="hidden grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(106px,0.95fr)_16px] gap-2 border-y border-line bg-[#f5f6ef] px-5 py-2.5 text-sm text-muted sm:grid">
+        <div className="hidden grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(106px,0.95fr)_16px] gap-2 border-y border-line bg-[var(--c-shade)] px-5 py-2.5 text-sm text-muted sm:grid">
           <span>Дело</span>
           <span>Тип</span>
           <span>Статус</span>
@@ -180,7 +179,7 @@ export default function CasesPage() {
           <button
             key={item.id}
             onClick={() => navigate(`/cases/${item.id}`)}
-            className="grid min-h-[66px] w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 border-b border-line px-4 py-3 text-left last:border-b-0 hover:bg-[#f3f5ee] sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(106px,0.95fr)_16px] sm:px-5"
+            className="grid min-h-[66px] w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 border-b border-line px-4 py-3 text-left last:border-b-0 hover:bg-[var(--c-hover)] sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(106px,0.95fr)_16px] sm:px-5"
           >
             <span className="flex min-w-0 items-center gap-2.5">
               <span className="hidden size-9 shrink-0 place-items-center rounded-lg bg-leaf text-olive sm:grid">
@@ -236,7 +235,7 @@ export default function CasesPage() {
             )}
 
             {serverError !== '' && (
-              <p role="alert" className="text-sm text-[#8c3a2e]">
+              <p role="alert" className="text-sm text-[var(--c-danger)]">
                 {serverError}
               </p>
             )}

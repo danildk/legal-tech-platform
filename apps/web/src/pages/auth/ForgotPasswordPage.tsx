@@ -34,7 +34,7 @@ export default function ForgotPasswordPage() {
     return (
       <div className="min-h-dvh bg-canvas">
         <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 py-10">
-          <div className="rounded-2xl border border-line bg-paper p-6 text-center shadow-[0_2px_3px_#28352105] sm:p-8">
+          <div className="rounded-2xl border border-line bg-paper p-6 text-center shadow-[0_2px_3px_color-mix(in_srgb,var(--c-shadow)_5%,transparent)] sm:p-8">
             <span className="mx-auto mb-4 grid size-12 place-items-center rounded-full bg-leaf text-olive">
               <Icon name="mail" size={24} />
             </span>
@@ -55,7 +55,7 @@ export default function ForgotPasswordPage() {
   return (
     <div className="min-h-dvh bg-canvas">
       <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 py-10">
-        <div className="rounded-2xl border border-line bg-paper p-6 shadow-[0_2px_3px_#28352105] sm:p-8">
+        <div className="rounded-2xl border border-line bg-paper p-6 shadow-[0_2px_3px_color-mix(in_srgb,var(--c-shadow)_5%,transparent)] sm:p-8">
           <h1 className="font-editorial text-3xl leading-tight font-medium tracking-tight">
             Восстановление пароля
           </h1>

@@ -16,6 +16,7 @@ import {
 } from '@legaltech/shared';
 import {
   changeCaseStatus,
+  createTask,
   deleteCase,
   deleteDocument,
   fetchAgreements,
@@ -51,6 +52,7 @@ export default function CaseDetailPage() {
   const [editOpen, setEditOpen] = useState(false);
   const [removeOpen, setRemoveOpen] = useState(false);
   const [serverError, setServerError] = useState('');
+  const [taskDraft, setTaskDraft] = useState({ title: '', dueDate: '', linkToCase: true });
   const fileInput = useRef<HTMLInputElement>(null);
 
   const caseQuery = useQuery({ queryKey: ['case', id], queryFn: () => fetchCase(id) });
@@ -81,6 +83,24 @@ export default function CaseDetailPage() {
 
   const notes = useDebouncedAutosave(item?.notes ?? '', async (value) => {
     await saveCaseNotes(id, value);
+  });
+
+  // Быстрое добавление задачи в карточке дела: привязка к делу включена
+  // по умолчанию, но её можно снять — задача сохранится без дела.
+  const addTask = useMutation({
+    mutationFn: (data: { title: string; dueDate: string; linkToCase: boolean }) =>
+      createTask({
+        title: data.title,
+        description: null,
+        dueDate: data.dueDate === '' ? null : data.dueDate,
+        caseId: data.linkToCase ? id : null,
+      }),
+    onSuccess: () => {
+      setTaskDraft({ title: '', dueDate: '', linkToCase: true });
+      void queryClient.invalidateQueries({ queryKey: ['tasks'] });
+      showToast('Задача добавлена');
+    },
+    onError: (error) => showToast(extractApiError(error), 'error'),
   });
 
   const statusMutation = useMutation({
@@ -185,7 +205,6 @@ export default function CaseDetailPage() {
       </Link>
       <PageHeading
         title={item.title}
-        text={`${CASE_TYPE_LABELS[item.type]} дело · создано ${formatDateTime(item.createdAt)}`}
         action={
           canManage && (
             <div className="flex flex-wrap gap-2">
@@ -236,7 +255,7 @@ export default function CaseDetailPage() {
             <div className="mb-2 flex items-center justify-between gap-2">
               <h2 className="text-lg font-semibold">Заметки по делу</h2>
               <span
-                className={`text-sm ${notes.status === 'error' ? 'text-[#8c3a2e]' : 'text-muted'}`}
+                className={`text-sm ${notes.status === 'error' ? 'text-[var(--c-danger)]' : 'text-muted'}`}
                 role="status"
               >
                 {autosaveHints[notes.status]}
@@ -290,7 +309,7 @@ export default function CaseDetailPage() {
                   </button>
                   {canManage && (
                     <button
-                      className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-[#8c3a2e] hover:bg-leaf"
+                      className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-[var(--c-danger)] hover:bg-leaf"
                       aria-label={`Удалить ${doc.fileName}`}
                       onClick={() => removeDoc.mutate(doc.id)}
                     >
@@ -340,9 +359,9 @@ export default function CaseDetailPage() {
             <h2 className="text-lg font-semibold">Задачи</h2>
             {(tasks.data?.tasks ?? []).length === 0 && (
               <p className="mt-2 text-sm text-muted">
-                Задач нет.{' '}
+                Задач нет. Добавьте первую ниже или{' '}
                 <Link to="/calendar" className="text-olive hover:underline">
-                  Добавить в календаре
+                  в календаре
                 </Link>
                 .
               </p>
@@ -359,10 +378,50 @@ export default function CaseDetailPage() {
                 </li>
               ))}
             </ul>
+            {/* Быстрое добавление задачи: привязка к этому делу опциональна */}
+            <form
+              className="mt-3 grid gap-2 border-t border-line pt-3 sm:grid-cols-[minmax(0,1fr)_auto]"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const title = taskDraft.title.trim();
+                if (title.length < 2) {
+                  showToast('Название задачи должно содержать минимум 2 символа', 'error');
+                  return;
+                }
+                addTask.mutate(taskDraft);
+              }}
+            >
+              <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_150px_auto] sm:items-center">
+                <Input
+                  aria-label="Название задачи"
+                  placeholder="Новая задача…"
+                  value={taskDraft.title}
+                  onChange={(e) => setTaskDraft({ ...taskDraft, title: e.target.value })}
+                />
+                <Input
+                  type="date"
+                  aria-label="Срок задачи"
+                  value={taskDraft.dueDate}
+                  onChange={(e) => setTaskDraft({ ...taskDraft, dueDate: e.target.value })}
+                />
+                <label className="flex items-center gap-2 text-sm text-muted">
+                  <input
+                    type="checkbox"
+                    className="size-4 accent-[#3b5036]"
+                    checked={taskDraft.linkToCase}
+                    onChange={(e) => setTaskDraft({ ...taskDraft, linkToCase: e.target.checked })}
+                  />
+                  Привязать к делу
+                </label>
+              </div>
+              <Button type="submit" disabled={addTask.isPending} className="justify-self-start sm:justify-self-end">
+                {addTask.isPending ? '…' : 'Добавить'}
+              </Button>
+            </form>
           </section>
 
           {canManage && (
-            <Button variant="secondary" icon="trash" className="text-[#8c3a2e]" onClick={() => setRemoveOpen(true)}>
+            <Button variant="secondary" icon="trash" className="text-[var(--c-danger)]" onClick={() => setRemoveOpen(true)}>
               Удалить дело
             </Button>
           )}
@@ -386,7 +445,7 @@ export default function CaseDetailPage() {
               <Input name="title" defaultValue={item.title} autoFocus required minLength={2} />
             </label>
             {serverError !== '' && (
-              <p role="alert" className="text-sm text-[#8c3a2e]">
+              <p role="alert" className="text-sm text-[var(--c-danger)]">
                 {serverError}
               </p>
             )}

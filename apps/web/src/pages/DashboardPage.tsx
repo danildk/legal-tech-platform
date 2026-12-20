@@ -56,7 +56,7 @@ export default function DashboardPage() {
       value: activeTasks.length,
       title: 'Активные задачи',
       caption: 'В календаре',
-      tone: 'bg-[#f5ebd6] text-[#674919]',
+      tone: 'bg-[var(--c-timber)] text-[var(--c-timber-ink)]',
       to: '/calendar',
     },
     {
@@ -64,7 +64,7 @@ export default function DashboardPage() {
       value: completed.length,
       title: 'Завершено',
       caption: 'В архиве',
-      tone: 'bg-[#ebeee7] text-[#51594e]',
+      tone: 'bg-[var(--c-slate)] text-[var(--c-slate-ink)]',
       to: '/cases?status=completed',
     },
   ];
@@ -75,27 +75,18 @@ export default function DashboardPage() {
 
   return (
     <>
-      {/* Приветствие */}
-      <section className="relative isolate min-h-[227px] overflow-hidden rounded-[20px] bg-[#3b5036] px-5 py-6 text-white sm:px-8 sm:py-7">
-        <div className="relative max-w-xl md:max-w-[57%]">
-          <p className="mb-2.5 flex items-center gap-2 text-sm text-[#ecf0e4]">
+      {/* Приветствие — компактный блок: только дата и заголовок */}
+      <section className="overflow-hidden rounded-[20px] bg-olive px-5 py-4 text-white sm:px-8 sm:py-5">
+        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+          <p className="flex items-center gap-2 text-sm text-white/85">
             <Icon name="calendar" size={16} />
             <span className="first-letter:uppercase">
               {today.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })}
             </span>
           </p>
-          <h1 className="font-editorial text-[clamp(1.85rem,3.4vw,3.15rem)] leading-[1.12] font-medium tracking-[-.045em]">
+          <h1 className="font-editorial text-[clamp(1.5rem,2.6vw,2.4rem)] leading-[1.15] font-medium tracking-[-0.045em]">
             {greeting}, {firstName}!
           </h1>
-          <p className="mt-3 max-w-[28rem] text-[15px] leading-relaxed text-[#f0f2e9]">
-            Ваши дела, документы и важные сроки — в одном рабочем пространстве.
-          </p>
-          <Link
-            to="/cases"
-            className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#afbea4] bg-[#fffefa] px-4 text-sm font-medium text-olive hover:bg-leaf"
-          >
-            Перейти к делам <Icon name="arrow" size={16} />
-          </Link>
         </div>
       </section>
 
@@ -141,7 +132,7 @@ export default function DashboardPage() {
           <Link
             key={card.title}
             to={card.to}
-            className={`${surfaceClass} group relative flex min-w-0 flex-col items-start gap-2 px-3 py-3.5 text-left hover:border-[#9eae94] sm:px-4`}
+            className={`${surfaceClass} group relative flex min-w-0 flex-col items-start gap-2 px-3 py-3.5 text-left hover:border-[var(--c-line-strong)] sm:px-4`}
           >
             <span className={`grid size-9 place-items-center rounded-lg ${card.tone}`}>
               <Icon name={card.icon} size={19} />
@@ -170,7 +161,7 @@ export default function DashboardPage() {
               Все дела <Icon name="arrow" size={16} />
             </Link>
           </div>
-          <div className="hidden grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(106px,0.95fr)_16px] gap-2 border-y border-line bg-[#f5f6ef] px-5 py-2.5 text-sm text-muted sm:grid">
+          <div className="hidden grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(106px,0.95fr)_16px] gap-2 border-y border-line bg-[var(--c-shade)] px-5 py-2.5 text-sm text-muted sm:grid">
             <span>Дело</span>
             <span>Статус</span>
             <span>Создано</span>
@@ -185,7 +176,7 @@ export default function DashboardPage() {
             <button
               key={item.id}
               onClick={() => navigate(`/cases/${item.id}`)}
-              className="grid min-h-[66px] w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 border-b border-line px-4 py-3 text-left last:border-b-0 hover:bg-[#f3f5ee] sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(106px,0.95fr)_16px] sm:px-5"
+              className="grid min-h-[66px] w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 border-b border-line px-4 py-3 text-left last:border-b-0 hover:bg-[var(--c-hover)] sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(106px,0.95fr)_16px] sm:px-5"
             >
               <span className="flex min-w-0 items-center gap-2.5">
                 <span className="hidden size-9 shrink-0 place-items-center rounded-lg bg-leaf text-olive sm:grid">

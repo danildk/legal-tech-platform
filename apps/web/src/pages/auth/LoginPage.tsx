@@ -74,7 +74,7 @@ export default function LoginPage() {
   return (
     <div className="min-h-dvh bg-canvas">
       <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 py-10">
-        <div className="rounded-2xl border border-line bg-paper p-6 shadow-[0_2px_3px_#28352105] sm:p-8">
+        <div className="rounded-2xl border border-line bg-paper p-6 shadow-[0_2px_3px_color-mix(in_srgb,var(--c-shadow)_5%,transparent)] sm:p-8">
           <div className="mb-6 flex items-center gap-3">
             <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-olive text-white">
               <Icon name="logo" size={25} />
@@ -156,7 +156,7 @@ export default function LoginPage() {
             )}
 
             {serverError !== '' && (
-              <p role="alert" className="text-sm text-[#8c3a2e]">
+              <p role="alert" className="text-sm text-[var(--c-danger)]">
                 {serverError}
               </p>
             )}

@@ -4,6 +4,7 @@
 // свои записи, ADMIN — все записи организации (кнопки скрыты).
 
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -64,7 +65,7 @@ function EditableCell({
       <input
         autoFocus
         type={type}
-        className="min-h-9 w-full rounded-lg border border-[#c5cabd] bg-paper px-2 py-1 text-sm"
+        className="min-h-9 w-full rounded-lg border border-[var(--c-line-strong)] bg-paper px-2 py-1 text-sm"
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
         onBlur={commit}
@@ -185,7 +186,7 @@ export default function AgreementsPage() {
     <>
       <PageHeading
         title="Соглашения"
-        text="Журнал соглашений с доверителями. Двойной клик по ячейке — редактирование."
+        text="Двойной клик по ячейке — редактирование."
         action={
           <Button icon="plus" onClick={() => setCreateOpen(true)}>
             Новое соглашение
@@ -219,32 +220,65 @@ export default function AgreementsPage() {
           </Select>
         </div>
 
-        <div className="hidden gap-2 border-y border-line bg-[#f5f6ef] px-5 py-2.5 text-sm text-muted md:grid md:grid-cols-[130px_minmax(120px,0.9fr)_minmax(0,1.6fr)_110px_110px_96px_auto]">
-          <span>Номер</span>
-          <span>Доверитель</span>
-          <span>Предмет поручения</span>
-          <span>Начало</span>
-          <span>Окончание</span>
-          <span>Статус</span>
-          <span />
+        {/* Строгая сетка таблицы: table-layout fixed, единые вертикальные
+            отступы и выравнивание по левому краю / центру строк.
+            «Дело» — кликабельная ссылка на карточку дела, «Реквизиты» —
+            номер, дата заключения и реквизиты доверителя. */}
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[1180px] table-fixed border-collapse">
+            <colgroup>
+              <col style={{ width: '8%' }} />
+              <col style={{ width: '13%' }} />
+              <col style={{ width: '13%' }} />
+              <col />
+              <col style={{ width: '14%' }} />
+              <col style={{ width: '9%' }} />
+              <col style={{ width: '9%' }} />
+              <col style={{ width: '11%' }} />
+              <col style={{ width: '84px' }} />
+            </colgroup>
+            <thead>
+              <tr className="border-y border-line bg-[var(--c-shade)] text-sm text-muted">
+                <th scope="col" className="px-4 py-2.5 text-left font-normal sm:px-5">Номер</th>
+                <th scope="col" className="px-4 py-2.5 text-left font-normal sm:px-5">Дело</th>
+                <th scope="col" className="px-4 py-2.5 text-left font-normal sm:px-5">Доверитель</th>
+                <th scope="col" className="px-4 py-2.5 text-left font-normal sm:px-5">Предмет поручения</th>
+                <th scope="col" className="px-4 py-2.5 text-left font-normal sm:px-5">Реквизиты</th>
+                <th scope="col" className="px-4 py-2.5 text-left font-normal sm:px-5">Начало</th>
+                <th scope="col" className="px-4 py-2.5 text-left font-normal sm:px-5">Окончание</th>
+                <th scope="col" className="px-4 py-2.5 text-left font-normal sm:px-5">Статус</th>
+                <th scope="col" className="px-4 py-2.5 text-left font-normal sm:px-5">
+                  <span className="sr-only">Действия</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {agreements.isLoading && (
+                <tr>
+                  <td colSpan={9} className="border-t border-line p-5 text-sm text-muted">
+                    Загружаем…
+                  </td>
+                </tr>
+              )}
+              {!agreements.isLoading && list.length === 0 && (
+                <tr>
+                  <td colSpan={9} className="border-t border-line p-5 text-sm text-muted">
+                    Соглашений не найдено. Создайте первую запись кнопкой «Новое соглашение».
+                  </td>
+                </tr>
+              )}
+              {list.map((agreement) => (
+                <AgreementRow
+                  key={agreement.id}
+                  agreement={agreement}
+                  onUpdate={(payload) => update.mutate({ id: agreement.id, payload })}
+                  onAudit={() => setAuditFor(agreement)}
+                  onDelete={() => remove.mutate(agreement.id)}
+                />
+              ))}
+            </tbody>
+          </table>
         </div>
-
-        {agreements.isLoading && <p className="border-t border-line p-5 text-sm text-muted">Загружаем…</p>}
-        {!agreements.isLoading && list.length === 0 && (
-          <p className="border-t border-line p-5 text-sm text-muted">
-            Соглашений не найдено. Создайте первую запись кнопкой «Новое соглашение».
-          </p>
-        )}
-
-        {list.map((agreement) => (
-          <AgreementRow
-            key={agreement.id}
-            agreement={agreement}
-            onUpdate={(payload) => update.mutate({ id: agreement.id, payload })}
-            onAudit={() => setAuditFor(agreement)}
-            onDelete={() => remove.mutate(agreement.id)}
-          />
-        ))}
       </section>
 
       {/* Создание */}
@@ -285,7 +319,7 @@ export default function AgreementsPage() {
             </div>
 
             {serverError !== '' && (
-              <p role="alert" className="text-sm text-[#8c3a2e]">
+              <p role="alert" className="text-sm text-[var(--c-danger)]">
                 {serverError}
               </p>
             )}
@@ -346,66 +380,97 @@ function AgreementRow({
   }
 
   return (
-    <div className="grid gap-2 border-b border-line px-4 py-3 last:border-b-0 hover:bg-[#f9faf5] md:grid-cols-[130px_minmax(120px,0.9fr)_minmax(0,1.6fr)_110px_110px_96px_auto] md:items-center md:gap-2 md:px-5">
-      <EditableCell
-        value={agreement.number}
-        enabled={canEdit}
-        onCommit={(number) => onUpdate({ number })}
-        className="text-sm font-semibold"
-      />
-      <EditableCell
-        value={agreement.clientName}
-        enabled={canEdit}
-        onCommit={(clientName) => onUpdate({ clientName })}
-        className="text-sm"
-      />
-      <EditableCell
-        value={agreement.subject}
-        enabled={canEdit}
-        onCommit={(subject) => onUpdate({ subject })}
-        className="text-sm"
-      />
-      <span className="text-sm text-muted">{formatShortDate(agreement.startDate)}</span>
-      <span className="text-sm text-muted">{formatShortDate(agreement.endDate)}</span>
-      {canEdit ? (
-        <Select
-          aria-label={`Статус соглашения ${agreement.number}`}
-          className="min-h-9 w-auto py-1 text-xs"
-          value={agreement.status}
-          onChange={(e) => setStatus(e.target.value)}
+    <tr className="border-b border-line last:border-b-0 hover:bg-[var(--c-shade)]">
+      <td className="px-4 py-2.5 align-middle sm:px-5">
+        <EditableCell
+          value={agreement.number}
+          enabled={canEdit}
+          onCommit={(number) => onUpdate({ number })}
+          className="text-sm font-semibold"
+        />
+      </td>
+      <td className="px-4 py-2.5 align-middle sm:px-5">
+        <Link
+          to={`/cases/${agreement.caseId}`}
+          className="text-sm font-medium text-olive hover:underline"
+          title={agreement.case.title}
         >
-          <option value="active">{AGREEMENT_STATUS_LABELS.active}</option>
-          <option value="expired">{AGREEMENT_STATUS_LABELS.expired}</option>
-        </Select>
-      ) : (
-        <span
-          className={`w-fit rounded-full px-2.5 py-1 text-xs ${
-            agreement.status === 'active' ? 'bg-leaf text-olive' : 'bg-canvas text-muted'
-          }`}
-        >
-          {AGREEMENT_STATUS_LABELS[agreement.status]}
-        </span>
-      )}
-      <div className="flex items-center gap-1">
-        <button
-          className="inline-flex size-9 items-center justify-center rounded-lg text-olive hover:bg-leaf"
-          aria-label={`История изменений ${agreement.number}`}
-          title="История изменений"
-          onClick={onAudit}
-        >
-          <Icon name="clock" size={16} />
-        </button>
-        {canEdit && (
-          <button
-            className="inline-flex size-9 items-center justify-center rounded-lg text-[#8c3a2e] hover:bg-leaf"
-            aria-label={`Удалить ${agreement.number}`}
-            title="Удалить"
-            onClick={onDelete}
+          <span className="block truncate">{agreement.case.title}</span>
+        </Link>
+      </td>
+      <td className="px-4 py-2.5 align-middle sm:px-5">
+        <EditableCell
+          value={agreement.clientName}
+          enabled={canEdit}
+          onCommit={(clientName) => onUpdate({ clientName })}
+          className="text-sm"
+        />
+      </td>
+      <td className="px-4 py-2.5 align-middle sm:px-5">
+        <EditableCell
+          value={agreement.subject}
+          enabled={canEdit}
+          onCommit={(subject) => onUpdate({ subject })}
+          className="text-sm"
+        />
+      </td>
+      <td className="px-4 py-2.5 align-middle text-sm text-muted sm:px-5">
+        <EditableCell
+          value={agreement.clientDetails ?? ''}
+          enabled={canEdit}
+          onCommit={(clientDetails) => onUpdate({ clientDetails: clientDetails === '' ? null : clientDetails })}
+          className="text-sm"
+        />
+      </td>
+      <td className="whitespace-nowrap px-4 py-2.5 align-middle text-sm text-muted sm:px-5">
+        {formatShortDate(agreement.startDate)}
+      </td>
+      <td className="whitespace-nowrap px-4 py-2.5 align-middle text-sm text-muted sm:px-5">
+        {formatShortDate(agreement.endDate)}
+      </td>
+      <td className="px-4 py-2.5 align-middle sm:px-5">
+        {canEdit ? (
+          <Select
+            aria-label={`Статус соглашения ${agreement.number}`}
+            className="min-h-9 w-auto py-1 text-xs"
+            value={agreement.status}
+            onChange={(e) => setStatus(e.target.value)}
           >
-            <Icon name="trash" size={16} />
-          </button>
+            <option value="active">{AGREEMENT_STATUS_LABELS.active}</option>
+            <option value="expired">{AGREEMENT_STATUS_LABELS.expired}</option>
+          </Select>
+        ) : (
+          <span
+            className={`inline-flex w-fit whitespace-nowrap rounded-full px-2.5 py-1 text-xs ${
+              agreement.status === 'active' ? 'bg-leaf text-olive' : 'bg-canvas text-muted'
+            }`}
+          >
+            {AGREEMENT_STATUS_LABELS[agreement.status]}
+          </span>
         )}
-      </div>
-    </div>
+      </td>
+      <td className="px-4 py-2.5 align-middle sm:px-5">
+        <div className="flex items-center gap-1">
+          <button
+            className="inline-flex size-9 items-center justify-center rounded-lg text-olive hover:bg-leaf"
+            aria-label={`История изменений ${agreement.number}`}
+            title="История изменений"
+            onClick={onAudit}
+          >
+            <Icon name="clock" size={16} />
+          </button>
+          {canEdit && (
+            <button
+              className="inline-flex size-9 items-center justify-center rounded-lg text-[var(--c-danger)] hover:bg-leaf"
+              aria-label={`Удалить ${agreement.number}`}
+              title="Удалить"
+              onClick={onDelete}
+            >
+              <Icon name="trash" size={16} />
+            </button>
+          )}
+        </div>
+      </td>
+    </tr>
   );
 }

@@ -11,10 +11,10 @@ const buttonBase =
   'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium transition-colors disabled:cursor-not-allowed';
 
 const buttonVariants = {
-  primary: `${buttonBase} bg-olive text-white hover:bg-[#30432b] disabled:bg-leaf disabled:text-muted`,
+  primary: `${buttonBase} bg-olive text-white hover:bg-[var(--c-accent-deep)] disabled:bg-leaf disabled:text-[var(--c-muted)]`,
   secondary: `${buttonBase} border border-line bg-paper hover:bg-leaf`,
   ghost: `${buttonBase} hover:bg-leaf`,
-  danger: `${buttonBase} bg-[#8c3a2e] text-white hover:bg-[#742f26]`,
+  danger: `${buttonBase} bg-[var(--c-danger)] text-white hover:bg-[var(--c-danger-deep)]`,
 } as const;
 
 export type ButtonVariant = keyof typeof buttonVariants;
@@ -39,7 +39,7 @@ export const iconButtonClass =
 // --- Field ----------------------------------------------------------------------
 
 const fieldClass =
-  'min-h-12 w-full rounded-xl border border-[#c5cabd] bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-muted focus-visible:outline-olive aria-[invalid=true]:border-[#b08477]';
+  'min-h-12 w-full rounded-xl border border-[var(--c-line-strong)] bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-muted focus-visible:outline-olive aria-[invalid=true]:border-[var(--c-danger)]';
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   invalid?: boolean;
@@ -94,7 +94,7 @@ export function FormField({ title, htmlFor, error, children }: FormFieldProps) {
       {title}
       {children}
       {error !== undefined && (
-        <p role="alert" className="text-sm font-normal text-[#8c3a2e]">
+        <p role="alert" className="text-sm font-normal text-[var(--c-danger)]">
           {error}
         </p>
       )}

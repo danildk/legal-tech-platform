@@ -97,7 +97,6 @@ export default function CalendarPage() {
     <>
       <PageHeading
         title="Календарь"
-        text="Сроки, заседания и встречи по вашим делам."
         action={
           <Button icon="plus" onClick={() => setCreating(selected)}>
             Добавить задачу
@@ -191,7 +190,7 @@ export default function CalendarPage() {
                   </span>
                 </button>
                 <button
-                  className={`${iconButtonClass} size-9 text-[#8c3a2e]`}
+                  className={`${iconButtonClass} size-9 text-[var(--c-danger)]`}
                   aria-label={`Удалить «${task.title}»`}
                   onClick={() => remove.mutate(task.id)}
                 >
@@ -312,7 +311,7 @@ function TaskModal({ title, task, defaultDate, cases, serverError, clearError, o
           </Select>
         </FormField>
         {serverError !== '' && (
-          <p role="alert" className="text-sm text-[#8c3a2e]">
+          <p role="alert" className="text-sm text-[var(--c-danger)]">
             {serverError}
           </p>
         )}

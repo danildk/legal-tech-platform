@@ -36,6 +36,20 @@ export const registerSchema = z.object({
   fullName: z.string().trim().min(1, 'Введите имя и фамилию').max(200).optional(),
 });
 
+/**
+ * Форма регистрации с раздельными полями: имя и фамилия вводятся
+ * по отдельности (FR-AUTH-02), а на API уходят склеенными в fullName
+ * («Имя Фамилия») — контракт /auth/register не меняется.
+ */
+export const registerFormSchema = z.object({
+  email: emailSchema,
+  password: passwordSchema,
+  firstName: z.string().trim().min(1, 'Введите имя').max(100, 'Имя слишком длинное'),
+  lastName: z.string().trim().min(1, 'Введите фамилию').max(100, 'Фамилия слишком длинная'),
+});
+
+export type RegisterFormInput = z.infer<typeof registerFormSchema>;
+
 export const forgotPasswordSchema = z.object({ email: emailSchema });
 
 export const resetPasswordSchema = z
@@ -50,11 +64,16 @@ export const resetPasswordSchema = z
   });
 
 export const profileSchema = z.object({
-  fullName: z
+  firstName: z
     .string()
     .trim()
-    .min(1, 'Введите имя и фамилию')
-    .max(200, 'Имя слишком длинное'),
+    .min(1, 'Введите имя')
+    .max(100, 'Имя слишком длинное'),
+  lastName: z
+    .string()
+    .trim()
+    .min(1, 'Введите фамилию')
+    .max(100, 'Фамилия слишком длинная'),
 });
 
 // --- Organization -----------------------------------------------------------------
@@ -153,6 +172,12 @@ export const updateAgreementSchema = z.object({
 
 // --- Tasks -------------------------------------------------------------------------
 
+/** Приведение пустой строки к null — дело у задачи необязательно. */
+const optionalCaseId = z.preprocess(
+  (v) => (v === '' ? null : v),
+  z.string().uuid('Некорректный идентификатор дела').nullish(),
+);
+
 export const createTaskSchema = z.object({
   title: z
     .string({ required_error: 'Введите название задачи' })
@@ -165,14 +190,14 @@ export const createTaskSchema = z.object({
     .string()
     .refine((v) => v === '' || /^\d{4}-\d{2}-\d{2}/.test(v), 'Некорректная дата')
     .optional(),
-  caseId: z.string().uuid().nullish(),
+  caseId: optionalCaseId,
 });
 
 export const updateTaskSchema = z.object({
   title: z.string().trim().min(2, 'Название задачи должно содержать минимум 2 символа').max(200),
   description: z.string().trim().max(20_000).nullish(),
   dueDate: z.string().nullish(),
-  caseId: z.string().uuid().nullish(),
+  caseId: optionalCaseId,
   isCompleted: z.boolean().optional(),
 });
 

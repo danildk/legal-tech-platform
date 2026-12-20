@@ -1,18 +1,26 @@
-// Общий каркас приложения: сайдбар (Figma, 238px), header с поиском,
-// колокольчик уведомлений, кнопка «Создать дело» и профильное меню.
+// Общий каркас приложения: сайдбар (Figma, 238px) со всей навигацией —
+// колокольчик уведомлений, мессенджер, настройки и карточка профиля
+// внизу (единственный вход в /profile).
 // Гидрация: при монтировании подтягиваем /users/me (accessToken мог
 // остаться в localStorage с прошлой сессии).
+//
+// Счётчики не смешиваются: колокольчик считает непрочитанные
+// УВЕДОМЛЕНИЯ (тот же запрос /messages/notifications, что и поповер),
+// бейдж мессенджера — непрочитанные СООБЩЕНИЯ (/messages/unread-count).
+// Поповер уведомлений рендерится через портал в body с fixed-
+// позиционированием от кнопки: сайдбар имеет overflow-y-auto, и
+// обычный absolute-потомок внутри него обрезался бы по краю.
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { createPortal } from 'react-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Notification } from '@legaltech/shared';
 import { formatShortDate } from '@legaltech/shared';
-import { fetchMe, fetchNotifications, fetchUnreadCount, logoutUser, markAllNotificationsRead } from '@/lib/api-clients';
+import { fetchMe, fetchNotifications, fetchUnreadCount, markAllNotificationsRead } from '@/lib/api-clients';
 import { useAuthStore } from '@/lib/auth-store';
 import { useUser } from '@/hooks/useAuth';
 import { Icon, type IconName } from '@/components/ui/Icon';
-import { Button, iconButtonClass } from '@/components/ui/primitives';
 import { showToast } from '@/components/ui/Toast';
 
 const nav: Array<{ to: string; icon: IconName; label: string }> = [
@@ -20,13 +28,14 @@ const nav: Array<{ to: string; icon: IconName; label: string }> = [
   { to: '/cases', icon: 'folder', label: 'Дела' },
   { to: '/calendar', icon: 'calendar', label: 'Календарь' },
   { to: '/agreements', icon: 'doc', label: 'Соглашения' },
-  { to: '/analytics', icon: 'chart', label: 'Аналитика' },
 ];
 
 const orgNav: Array<{ to: string; icon: IconName; label: string }> = [
-  { to: '/mailbox', icon: 'mail', label: 'Почта' },
+  { to: '/messenger', icon: 'chat', label: 'Мессенджер' },
 ];
 
+// Профиль открывается только с нижней карточки с именем —
+// отдельного пункта в меню нет.
 const secondaryNav: Array<{ to: string; icon: IconName; label: string }> = [
   { to: '/settings', icon: 'settings', label: 'Настройки' },
 ];
@@ -37,16 +46,30 @@ function initials(name: string, email: string): string {
   return email.slice(0, 2).toUpperCase();
 }
 
+/** Позиция поповера относительно кнопки колокольчика (fixed-координаты). */
+function popoverStyle(anchor: DOMRect): CSSProperties {
+  const width = 340;
+  // Не вылезаем за правый край экрана на узких вьюпортах.
+  const left = Math.min(anchor.left, window.innerWidth - width - 12);
+  return {
+    position: 'fixed',
+    top: anchor.bottom + 8,
+    left: Math.max(12, left),
+    width: Math.min(width, window.innerWidth - 24),
+    maxHeight: '70dvh',
+  };
+}
+
 export default function AppLayout() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const user = useUser();
-  const clear = useAuthStore((state) => state.clear);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
   const notifRef = useRef<HTMLDivElement>(null);
-  const profileRef = useRef<HTMLDivElement>(null);
+  const bellRef = useRef<HTMLButtonElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
+  const [popoverPos, setPopoverPos] = useState<CSSProperties>({});
 
   // Гидрация профиля.
   useEffect(() => {
@@ -59,16 +82,18 @@ export default function AppLayout() {
     }
   }, [user]);
 
-  const unread = useQuery({
-    queryKey: ['unread-count'],
-    queryFn: fetchUnreadCount,
-    refetchInterval: 60_000,
-  });
-
+  // Единственный источник для колокольчика и поповера — список уведомлений.
   const notifications = useQuery({
     queryKey: ['notifications'],
     queryFn: () => fetchNotifications(false),
-    enabled: notifOpen,
+    refetchInterval: 60_000,
+  });
+
+  // Бейдж мессенджера — отдельный счётчик непрочитанных сообщений.
+  const unreadMessages = useQuery({
+    queryKey: ['unread-count'],
+    queryFn: fetchUnreadCount,
+    refetchInterval: 60_000,
   });
 
   const markAll = useMutation({
@@ -76,37 +101,55 @@ export default function AppLayout() {
     onSuccess: (count) => {
       showToast(`Отмечено как прочитанные: ${count}`);
       void queryClient.invalidateQueries({ queryKey: ['notifications'] });
-      void queryClient.invalidateQueries({ queryKey: ['unread-count'] });
     },
   });
 
-  const logout = useMutation({
-    mutationFn: logoutUser,
-    onMutate: () => {
-      // UC-AUTH-03, поток 5a: локальный стейт чистится в любом случае.
-      clear();
-      queryClient.clear();
-      navigate('/login', { replace: true });
-    },
-  });
-
-  // Закрытие дропдаунов по клику вне.
+  // Закрытие дропдауна уведомлений по клику вне / Esc.
   useEffect(() => {
+    if (!notifOpen) return;
     function onPointerDown(event: PointerEvent): void {
-      if (notifRef.current !== null && !notifRef.current.contains(event.target as Node)) {
+      const target = event.target as Node;
+      // Поповер живёт в body-портале — проверяем и его, и кнопку-якорь.
+      const inside =
+        (notifRef.current !== null && notifRef.current.contains(target)) ||
+        (popoverRef.current !== null && popoverRef.current.contains(target)) ||
+        (bellRef.current !== null && bellRef.current.contains(target));
+      if (!inside) {
         setNotifOpen(false);
       }
-      if (profileRef.current !== null && !profileRef.current.contains(event.target as Node)) {
-        setProfileOpen(false);
-      }
+    }
+    function onKeyDown(event: KeyboardEvent): void {
+      if (event.key === 'Escape') setNotifOpen(false);
     }
     document.addEventListener('pointerdown', onPointerDown);
-    return () => document.removeEventListener('pointerdown', onPointerDown);
-  }, []);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [notifOpen]);
 
-  const hasOrg = user?.orgId !== null && user !== null && user.orgId !== null;
-  const unreadCount = unread.data ?? 0;
+  // Позиция поповера пересчитывается при открытии, скролле и ресайзе.
+  useLayoutEffect(() => {
+    if (!notifOpen) return;
+    const update = () => {
+      const anchor = bellRef.current?.getBoundingClientRect();
+      if (anchor !== undefined) setPopoverPos(popoverStyle(anchor));
+    };
+    update();
+    window.addEventListener('resize', update);
+    window.addEventListener('scroll', update, true);
+    return () => {
+      window.removeEventListener('resize', update);
+      window.removeEventListener('scroll', update, true);
+    };
+  }, [notifOpen]);
+
+  const hasOrg = user !== null && user.orgId !== null;
   const items: Notification[] = notifications.data?.notifications.slice(0, 8) ?? [];
+  // Бейдж колокольчика = непрочитанные из ТОГО ЖЕ списка, что в поповере.
+  const unreadNotifications = notifications.data?.notifications.filter((n) => !n.isRead).length ?? 0;
+  const unreadMessagesCount = unreadMessages.data ?? 0;
 
   function closeMobileNav(): void {
     setMobileNavOpen(false);
@@ -171,15 +214,39 @@ export default function AppLayout() {
                 >
                   <Icon name={item.icon} size={19} />
                   <span>{item.label}</span>
-                  {item.to === '/mailbox' && unreadCount > 0 && (
+                  {unreadMessagesCount > 0 && (
                     <span className="ml-auto rounded-full bg-olive px-2 py-0.5 text-xs font-semibold text-white">
-                      {unreadCount > 99 ? '99+' : unreadCount}
+                      {unreadMessagesCount > 99 ? '99+' : unreadMessagesCount}
                     </span>
                   )}
                 </NavLink>
               ))}
             </>
           )}
+
+          {/* Уведомления (колокольчик): бейдж и поповер читают один список */}
+          <div className="relative mt-1" ref={notifRef}>
+            <button
+              ref={bellRef}
+              className={`${linkClass({ isActive: false })} w-full`}
+              aria-expanded={notifOpen}
+              aria-label={`Уведомления${unreadNotifications > 0 ? `, непрочитанных: ${unreadNotifications}` : ''}`}
+              onClick={() => setNotifOpen(!notifOpen)}
+            >
+              <span className="relative text-olive">
+                <Icon name="bell" size={19} />
+                {unreadNotifications > 0 && (
+                  <span className="absolute -right-0.5 -top-0.5 size-2 rounded-full border border-paper bg-[var(--c-warn)]" />
+                )}
+              </span>
+              <span>Уведомления</span>
+              {unreadNotifications > 0 && (
+                <span className="ml-auto rounded-full bg-olive px-2 py-0.5 text-xs font-semibold text-white">
+                  {unreadNotifications > 99 ? '99+' : unreadNotifications}
+                </span>
+              )}
+            </button>
+          </div>
         </nav>
 
         <div className="mt-6 grid gap-1 border-t border-line pt-4">
@@ -199,12 +266,12 @@ export default function AppLayout() {
         <div className="mt-auto pt-6">
           <button
             onClick={() => {
-              navigate('/settings');
+              navigate('/profile');
               closeMobileNav();
             }}
             className="flex min-h-[60px] w-full items-center gap-2.5 rounded-xl border border-line bg-canvas p-2.5 text-left hover:bg-leaf"
           >
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#dce5d4] text-sm font-semibold text-olive">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--c-accent-tint)] text-sm font-semibold text-olive">
               {initials(user?.fullName ?? '', user?.email ?? '')}
             </span>
             <span className="min-w-0 flex-1">
@@ -218,122 +285,80 @@ export default function AppLayout() {
         </div>
       </aside>
 
+      {/* Поповер уведомлений — портал в body, fixed-позиция от кнопки.
+          Внутри сайдбара (overflow-y-auto) он бы обрезался по краю. */}
+      {notifOpen &&
+        createPortal(
+          <div
+            ref={popoverRef}
+            role="dialog"
+            aria-label="Уведомления"
+            className="z-50 overflow-y-auto rounded-2xl border border-line bg-paper p-3 shadow-xl"
+            style={popoverPos}
+          >
+            <div className="mb-2 flex items-center justify-between gap-2 px-1">
+              <h2 className="text-sm font-semibold">Уведомления</h2>
+              {unreadNotifications > 0 && (
+                <button
+                  className="text-sm font-medium text-olive hover:underline"
+                  onClick={() => markAll.mutate()}
+                  disabled={markAll.isPending}
+                >
+                  Прочитать все
+                </button>
+              )}
+            </div>
+            {notifications.isLoading && (
+              <p className="p-2 text-sm text-muted">Загружаем…</p>
+            )}
+            {!notifications.isLoading && items.length === 0 && (
+              <p className="p-2 text-sm text-muted">Уведомлений нет.</p>
+            )}
+            <div className="grid gap-1">
+              {items.map((n) => (
+                <div
+                  key={n.id}
+                  className={`flex items-start gap-2 rounded-xl p-2.5 text-sm ${
+                    n.isRead ? 'opacity-60' : 'bg-[var(--c-hover)]'
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`mt-1.5 size-2 shrink-0 rounded-full ${
+                      n.isRead ? 'bg-line' : 'bg-olive'
+                    }`}
+                  />
+                  <span className="min-w-0">
+                    <span className="block font-medium">{n.title}</span>
+                    <span className="block text-muted">{n.message}</span>
+                    <span className="block text-xs text-muted">{formatShortDate(n.createdAt)}</span>
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>,
+          document.body,
+        )}
+
       {mobileNavOpen && (
         <button
           aria-label="Закрыть навигацию"
           onClick={() => setMobileNavOpen(false)}
-          className="fixed inset-0 z-20 bg-[#22291f]/35 lg:hidden"
+          className="fixed inset-0 z-20 bg-[var(--c-overlay)] lg:hidden"
         />
       )}
 
       <div className="min-w-0">
-        {/* --- Header --- */}
-        <header className="border-b border-line bg-paper">
-          <div className="mx-auto flex min-h-[66px] max-w-[1560px] items-center justify-between gap-1 px-3 sm:px-7 xl:px-8">
-            <div className="flex min-w-0 items-center gap-2 text-sm text-muted">
-              <button
-                aria-label="Открыть навигацию"
-                aria-expanded={mobileNavOpen}
-                className={`${iconButtonClass} lg:hidden`}
-                onClick={() => setMobileNavOpen(!mobileNavOpen)}
-              >
-                <Icon name="menu" />
-              </button>
-              <span className="hidden sm:inline">Рабочее пространство</span>
-            </div>
-
-            <div className="flex shrink-0 items-center gap-1 sm:gap-3">
-              {/* Уведомления */}
-              <div className="relative" ref={notifRef}>
-                <button
-                  aria-label={`Уведомления${unreadCount > 0 ? `, непрочитанных: ${unreadCount}` : ''}`}
-                  className={`${iconButtonClass} relative text-olive`}
-                  onClick={() => setNotifOpen(!notifOpen)}
-                >
-                  <Icon name="bell" />
-                  {unreadCount > 0 && (
-                    <span className="absolute right-2.5 top-2.5 size-2 rounded-full border border-paper bg-[#9c6b33]" />
-                  )}
-                </button>
-                {notifOpen && (
-                  <div className="absolute right-0 z-40 mt-2 max-h-[70dvh] w-[min(92vw,360px)] overflow-y-auto rounded-2xl border border-line bg-paper p-3 shadow-xl">
-                    <div className="mb-2 flex items-center justify-between gap-2 px-1">
-                      <h2 className="text-sm font-semibold">Уведомления</h2>
-                      {unreadCount > 0 && (
-                        <button
-                          className="text-sm font-medium text-olive hover:underline"
-                          onClick={() => markAll.mutate()}
-                          disabled={markAll.isPending}
-                        >
-                          Прочитать все
-                        </button>
-                      )}
-                    </div>
-                    {items.length === 0 && (
-                      <p className="p-2 text-sm text-muted">Уведомлений нет.</p>
-                    )}
-                    <div className="grid gap-1">
-                      {items.map((n) => (
-                        <div
-                          key={n.id}
-                          className={`rounded-xl p-2.5 text-sm ${n.isRead ? 'opacity-70' : 'bg-canvas'}`}
-                        >
-                          <p className="font-medium">{n.title}</p>
-                          <p className="mt-0.5 text-muted">{n.message}</p>
-                          <p className="mt-1 text-xs text-muted">{formatShortDate(n.createdAt)}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Профиль-меню */}
-              <div className="relative" ref={profileRef}>
-                <button
-                  aria-label="Меню профиля"
-                  className={iconButtonClass}
-                  onClick={() => setProfileOpen(!profileOpen)}
-                >
-                  <Icon name="down" size={18} />
-                </button>
-                {profileOpen && (
-                  <div className="absolute right-0 z-40 mt-2 w-56 rounded-2xl border border-line bg-paper p-2 shadow-xl">
-                    <button
-                      className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm hover:bg-canvas"
-                      onClick={() => {
-                        setProfileOpen(false);
-                        navigate('/settings');
-                      }}
-                    >
-                      <Icon name="settings" size={17} />
-                      Настройки
-                    </button>
-                    <button
-                      className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm text-[#8c3a2e] hover:bg-canvas"
-                      onClick={() => logout.mutate()}
-                      disabled={logout.isPending}
-                    >
-                      <Icon name="logout" size={17} />
-                      Выйти
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              <Button onClick={() => navigate('/cases?new=1')} icon="plus" className="hidden sm:inline-flex">
-                Создать дело
-              </Button>
-              <button
-                aria-label="Создать дело"
-                className={`${iconButtonClass} bg-olive text-white sm:hidden`}
-                onClick={() => navigate('/cases?new=1')}
-              >
-                <Icon name="plus" />
-              </button>
-            </div>
-          </div>
-        </header>
+        {/* Хедер удалён: контент поднят к верху страницы, навигация для
+            мобильных — плавающая кнопка меню, «Создать дело» — на стр. «Дела». */}
+        <button
+          aria-label="Открыть навигацию"
+          aria-expanded={mobileNavOpen}
+          className="fixed left-4 top-4 z-20 inline-flex size-11 items-center justify-center rounded-xl border border-line bg-paper text-olive shadow-md lg:hidden"
+          onClick={() => setMobileNavOpen(!mobileNavOpen)}
+        >
+          <Icon name="menu" />
+        </button>
 
         <main className="mx-auto max-w-[1560px] space-y-5 px-4 py-5 sm:px-7 sm:py-6 xl:px-8">
           <Outlet />

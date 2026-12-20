@@ -18,9 +18,9 @@ import CasesPage from '@/pages/cases/CasesPage';
 import CaseDetailPage from '@/pages/cases/CaseDetailPage';
 import AgreementsPage from '@/pages/agreements/AgreementsPage';
 import CalendarPage from '@/pages/calendar/CalendarPage';
-import MailboxPage from '@/pages/mail/MailboxPage';
+import MessengerPage from '@/pages/mail/MessengerPage';
+import ProfilePage from '@/pages/ProfilePage';
 import SettingsPage from '@/pages/SettingsPage';
-import AnalyticsPage from '@/pages/AnalyticsPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -81,9 +81,11 @@ export default function App() {
             <Route path="/cases/:id" element={<CaseDetailPage />} />
             <Route path="/agreements" element={<AgreementsPage />} />
             <Route path="/calendar" element={<CalendarPage />} />
-            <Route path="/mailbox" element={<MailboxPage />} />
+            <Route path="/messenger" element={<MessengerPage />} />
+            <Route path="/mailbox" element={<Navigate to="/messenger" replace />} />
+            <Route path="/profile" element={<ProfilePage />} />
             <Route path="/settings" element={<SettingsPage />} />
-            <Route path="/analytics" element={<AnalyticsPage />} />
+            <Route path="/analytics" element={<Navigate to="/dashboard" replace />} />
           </Route>
 
           <Route path="/" element={<Navigate to="/dashboard" replace />} />

@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "Практика",
+    "slug": "legaltech-practice",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "legaltech",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "platforms": ["ios", "android"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "ru.legaltech.practice"
+    },
+    "android": {
+      "package": "ru.legaltech.practice"
+    },
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "apiUrl": "http://localhost:4000/api"
+    }
+  }
+}

@@ -3,7 +3,7 @@
 | Поле                | Значение                                            |
 |---------------------|-----------------------------------------------------|
 | Наставник           | Балакирева Диана Алексеевна                         |
-| Репозиторий CodeLab | https://codelab.tpu.ru/example/consultation-planner |
+| Репозиторий CodeLab | https://codelab.tpu.ru/dab71/legal-tech-platform|
 | Демо                | https://consultation-planner.example.org            |
 
 ## Команда

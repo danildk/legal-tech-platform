@@ -37,9 +37,6 @@ export async function sendMessage(
   actor: Actor,
   dto: CreateMessageDto,
 ): Promise<Message> {
-  if (dto.toUserId === actor.userId) {
-    throw badRequest('Нельзя отправить сообщение самому себе');
-  }
 
   const users = await fetchUsers([actor.userId, dto.toUserId]);
   const recipient = users.get(dto.toUserId);
@@ -64,11 +61,12 @@ export async function sendMessage(
   });
 
   // Уведомление получателю (тип message_received — см. схему Notification)
-  await createNotification({
+  const preview = created.subject !== '' ? created.subject : created.body.slice(0, 60);
+    await createNotification({
     userId: created.toUserId,
     type: 'message_received',
     title: 'Новое сообщение',
-    message: `От вас ожидают ответа: «${created.subject}»`,
+    message: `От вас ожидают ответа: «${preview}»`,
     metadata: { messageId: created.id, fromUserId: created.fromUserId },
   });
 

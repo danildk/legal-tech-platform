@@ -1,4 +1,4 @@
-# Docker Compose: PostgreSQL + RabbitMQ + миграции + identity + org + gateway.
+# Docker Compose: PostgreSQL + RabbitMQ + миграции + все микросервисы.
 # Запуск: docker compose up --build
 # Gateway — единая точка входа: http://localhost:4000/api/...
 
@@ -13,7 +13,7 @@ services:
       POSTGRES_PASSWORD: legaltech
       POSTGRES_DB: legaltech
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -38,19 +38,19 @@ services:
       retries: 10
 
   # Разовая задача: применить миграции Prisma до старта сервисов
+  # (все миграции всех команд — в общем каталоге packages/db/prisma/migrations)
   migrate:
     build:
       context: ../..
-      dockerfile: apps/backend/identity/Dockerfile
+      dockerfile: apps/backend/migrate/Dockerfile
     container_name: legaltech-migrate
-    command: ["npx", "prisma", "migrate", "deploy", "--schema", "/app/packages/db/prisma/schema.prisma"]
-    working_dir: /app
     environment:
       DATABASE_URL: postgresql://legaltech:legaltech@postgres:5432/legaltech
     depends_on:
       postgres:
         condition: service_healthy
     restart: "no"
+
 
   identity:
     build:
@@ -96,6 +96,98 @@ services:
         condition: service_completed_successfully
     restart: unless-stopped
 
+  case:
+    build:
+      context: ../..
+      dockerfile: apps/backend/case/Dockerfile
+    container_name: legaltech-case
+    environment:
+      NODE_ENV: production
+      PORT: 4003
+      DATABASE_URL: postgresql://legaltech:legaltech@postgres:5432/legaltech
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-dev-access-secret-change-me}
+      RABBITMQ_URL: amqp://legaltech:legaltech@rabbitmq:5672
+      UPLOADS_DIR: /app/apps/backend/case/uploads
+    ports:
+      - "4003:4003"
+    volumes:
+      - case_uploads:/app/apps/backend/case/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  agreement:
+    build:
+      context: ../..
+      dockerfile: apps/backend/agreement/Dockerfile
+    container_name: legaltech-agreement
+    environment:
+      NODE_ENV: production
+      PORT: 4004
+      DATABASE_URL: postgresql://legaltech:legaltech@postgres:5432/legaltech
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-dev-access-secret-change-me}
+      RABBITMQ_URL: amqp://legaltech:legaltech@rabbitmq:5672
+    ports:
+      - "4004:4004"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  scheduler:
+    build:
+      context: ../..
+      dockerfile: apps/backend/scheduler/Dockerfile
+    container_name: legaltech-scheduler
+    environment:
+      NODE_ENV: production
+      PORT: 4005
+      DATABASE_URL: postgresql://legaltech:legaltech@postgres:5432/legaltech
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-dev-access-secret-change-me}
+      RABBITMQ_URL: amqp://legaltech:legaltech@rabbitmq:5672
+    ports:
+      - "4005:4005"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  comm:
+    build:
+      context: ../..
+      dockerfile: apps/backend/comm/Dockerfile
+    container_name: legaltech-comm
+    environment:
+      NODE_ENV: production
+      PORT: 4006
+      DATABASE_URL: postgresql://legaltech:legaltech@postgres:5432/legaltech
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-dev-access-secret-change-me}
+      RABBITMQ_URL: amqp://legaltech:legaltech@rabbitmq:5672
+      APP_URL: ${APP_URL:-http://localhost:4000}
+    ports:
+      - "4006:4006"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
   gateway:
     build:
       context: ../..
@@ -116,7 +208,12 @@ services:
     depends_on:
       - identity
       - org
+      - case
+      - agreement
+      - scheduler
+      - comm
     restart: unless-stopped
 
 volumes:
   pgdata:
+  case_uploads:

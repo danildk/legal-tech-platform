@@ -1,0 +1,275 @@
+/* Дизайн-токены перенесены из Figma-прототипа (code.zip/src/index.css):
+   палитра «олива/бумага», Golos Text + Lora.
+   Темы: light/dark через CSS-переменные + атрибут data-theme на <html>,
+   акцентные схемы — data-accent, размер шрифта — data-font-size,
+   семейство шрифта — data-font-family (настройки из /settings). */
+
+@import url('https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..700&family=Lora:wght@400..600&family=Roboto:wght@400..700&family=IBM+Plex+Sans:wght@400..700&family=PT+Serif:wght@400..700&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Golos Text', system-ui, sans-serif;
+  --font-editorial: 'Lora', Georgia, serif;
+  --color-canvas: var(--c-canvas);
+  --color-paper: var(--c-paper);
+  --color-ink: var(--c-ink);
+  --color-muted: var(--c-muted);
+  --color-line: var(--c-line);
+  --color-olive: var(--c-accent);
+  --color-leaf: var(--c-accent-soft);
+}
+
+/* --- Токены тем ------------------------------------------------------------- */
+
+:root,
+[data-theme='light'] {
+  --c-canvas: #f7f7f2;
+  --c-paper: #fffefa;
+  --c-ink: #252a20;
+  --c-muted: #5e6558;
+  --c-line: #e4e6dc;
+  --c-line-strong: #c5cabd;
+  --c-shade: #f9faf5;
+  --c-hover: #f3f5ee;
+  --c-shadow: #283521;
+  --c-overlay: #22291f45;
+  --c-danger: #8c3a2e;
+  --c-danger-deep: #742f26;
+  --c-warn: #9c6b33;
+  --c-timber: #f5ebd6;
+  --c-timber-ink: #674919;
+  --c-rose: #f1e6e1;
+  --c-rose-ink: #70483b;
+  --c-slate: #ecece6;
+  --c-slate-ink: #51594e;
+  --c-bubble-in: #e7eddf;
+  --c-bubble-in-ink: #252a20;
+}
+
+[data-theme='dark'] {
+  --c-canvas: #1b2119;
+  --c-paper: #242b21;
+  --c-ink: #e8ece2;
+  --c-muted: #a3ac9c;
+  --c-line: #394135;
+  --c-line-strong: #4a5347;
+  --c-shade: #2a3227;
+  --c-hover: #2e382b;
+  --c-shadow: #000000;
+  --c-overlay: #0c0f0acc;
+  --c-danger: #c96b5c;
+  --c-danger-deep: #a3544a;
+  --c-warn: #c99b5e;
+  --c-timber: #3a3323;
+  --c-timber-ink: #e5c98d;
+  --c-rose: #3a2b27;
+  --c-rose-ink: #e0b3a6;
+  --c-slate: #33352f;
+  --c-slate-ink: #c5cabe;
+  --c-bubble-in: #2e382b;
+  --c-bubble-in-ink: #e8ece2;
+}
+
+/* --- Акцентные схемы --------------------------------------------------------
+   Каждая схема красит не только акцентные элементы, но и фон
+   (canvas/paper/hover/line/пузырь собеседника) — лёгкий тинт в светлой
+   теме и глубокий тон в тёмной, поэтому тёмная тема сочетается с любой
+   схемой. Кастомный цвет (цветовой круг в /settings) генерирует те же
+   переменные из JS (theme-store) как inline-стили на <html>. */
+
+[data-accent='olive'] {
+  /* Фон подкрашивается под акцент — схема красит не только кнопки */
+  --c-shade: #eef2e2;
+  --c-line-strong: #c9d2bd;
+  --c-shadow: #283521;
+  --c-canvas: #f4f6ec;
+  --c-paper: #fbfcf5;
+  --c-hover: #eff2e4;
+  --c-line: #e2e5d5;
+  --c-bubble-in: #e5ecdb;
+  --c-accent: #3f5137;
+  --c-accent-soft: #e7eddf;
+  --c-accent-deep: #30432b;
+  --c-accent-ink: #385133;
+  --c-accent-tint: #dce5d4;
+}
+[data-theme='dark'][data-accent='olive'] {
+  /* Тёмный фон наследует оттенок выбранной схемы, не только оливу */
+  --c-shade: #283126;
+  --c-line-strong: #495245;
+  --c-shadow: #000000;
+  --c-canvas: #171d15;
+  --c-paper: #222920;
+  --c-hover: #2a3327;
+  --c-line: #384134;
+  --c-bubble-in: #2a3327;
+  --c-accent: #8fae7d;
+  --c-accent-soft: #2e382b;
+  --c-accent-deep: #7a9a69;
+  --c-accent-ink: #b9d1a8;
+  --c-accent-tint: #354232;
+}
+
+[data-accent='sea'] {
+  /* Фон подкрашивается под акцент — схема красит не только кнопки */
+  --c-shade: #e8eff1;
+  --c-line-strong: #b9c9ce;
+  --c-shadow: #1c2b33;
+  --c-canvas: #eef3f5;
+  --c-paper: #fafcfc;
+  --c-hover: #e8eff1;
+  --c-line: #dce4e7;
+  --c-bubble-in: #dfe9ec;
+  --c-accent: #2f5d6b;
+  --c-accent-soft: #dfebee;
+  --c-accent-deep: #244a55;
+  --c-accent-ink: #29505c;
+  --c-accent-tint: #cfe0e5;
+}
+[data-theme='dark'][data-accent='sea'] {
+  /* Тёмный фон наследует оттенок выбранной схемы, не только оливу */
+  --c-shade: #223039;
+  --c-line-strong: #42525c;
+  --c-shadow: #000000;
+  --c-canvas: #131e25;
+  --c-paper: #1e2b33;
+  --c-hover: #26343d;
+  --c-line: #31414b;
+  --c-bubble-in: #26343d;
+  --c-accent: #7fb0bf;
+  --c-accent-soft: #27333a;
+  --c-accent-deep: #6a9dad;
+  --c-accent-ink: #a9cbd6;
+  --c-accent-tint: #2f434c;
+}
+
+[data-accent='plum'] {
+  /* Фон подкрашивается под акцент — схема красит не только кнопки */
+  --c-shade: #efecf4;
+  --c-line-strong: #c4bdd3;
+  --c-shadow: #2c2440;
+  --c-canvas: #f4f2f7;
+  --c-paper: #fbfafe;
+  --c-hover: #efecf4;
+  --c-line: #e4e0ea;
+  --c-bubble-in: #e9e4f0;
+  --c-accent: #584a70;
+  --c-accent-soft: #e6e2ee;
+  --c-accent-deep: #46395b;
+  --c-accent-ink: #4c405f;
+  --c-accent-tint: #d5cfdf;
+}
+[data-theme='dark'][data-accent='plum'] {
+  /* Тёмный фон наследует оттенок выбранной схемы, не только оливу */
+  --c-shade: #272233;
+  --c-line-strong: #4a4357;
+  --c-shadow: #000000;
+  --c-canvas: #191622;
+  --c-paper: #242030;
+  --c-hover: #2c2739;
+  --c-line: #373146;
+  --c-bubble-in: #2c2739;
+  --c-accent: #a493c2;
+  --c-accent-soft: #302b3a;
+  --c-accent-deep: #8f7fae;
+  --c-accent-ink: #c5b8dc;
+  --c-accent-tint: #3a3349;
+}
+
+[data-accent='graphite'] {
+  /* Фон подкрашивается под акцент — схема красит не только кнопки */
+  --c-shade: #ebedef;
+  --c-line-strong: #c3c8cd;
+  --c-shadow: #23272b;
+  --c-canvas: #f2f3f4;
+  --c-paper: #fafbfb;
+  --c-hover: #eceef0;
+  --c-line: #dde0e3;
+  --c-bubble-in: #e5e8ea;
+  --c-accent: #3d4348;
+  --c-accent-soft: #e4e6e8;
+  --c-accent-deep: #2e3337;
+  --c-accent-ink: #33393d;
+  --c-accent-tint: #d3d6d9;
+}
+[data-theme='dark'][data-accent='graphite'] {
+  /* Тёмный фон наследует оттенок выбранной схемы, не только оливу */
+  --c-shade: #26292c;
+  --c-line-strong: #4b5055;
+  --c-shadow: #000000;
+  --c-canvas: #181a1c;
+  --c-paper: #232629;
+  --c-hover: #2b2f32;
+  --c-line: #3a3f43;
+  --c-bubble-in: #2b2f32;
+  --c-accent: #9aa4ad;
+  --c-accent-soft: #2a2e31;
+  --c-accent-deep: #848e97;
+  --c-accent-ink: #bfc7cd;
+  --c-accent-tint: #333940;
+}
+
+/* --- Размер шрифта (базовый rem) --------------------------------------------- */
+
+[data-font-size='s'] { font-size: 14px; }
+[data-font-size='m'] { font-size: 16px; }
+[data-font-size='l'] { font-size: 17.5px; }
+[data-font-size='xl'] { font-size: 19px; }
+
+/* --- Семейство шрифта -------------------------------------------------------- */
+
+[data-font-family='golos'] body { font-family: 'Golos Text', system-ui, sans-serif; }
+[data-font-family='golos'] .font-editorial { font-family: 'Lora', Georgia, serif; }
+[data-font-family='roboto'] body { font-family: 'Roboto', system-ui, sans-serif; }
+[data-font-family='roboto'] .font-editorial { font-family: 'Roboto', system-ui, sans-serif; }
+[data-font-family='plex'] body { font-family: 'IBM Plex Sans', system-ui, sans-serif; }
+[data-font-family='plex'] .font-editorial { font-family: 'IBM Plex Sans', system-ui, sans-serif; }
+[data-font-family='serif'] body { font-family: 'Golos Text', 'PT Serif', Georgia, serif; }
+[data-font-family='serif'] .font-editorial { font-family: 'PT Serif', Georgia, serif; }
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background: var(--c-canvas);
+  }
+
+  body {
+    @apply bg-canvas text-ink;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--c-accent-tint);
+  }
+
+  /* Нативные контролы (календарь у <input type=date>) следуют за темой */
+  input[type='date'] {
+    color-scheme: light dark;
+  }
+  [data-theme='dark'] {
+    color-scheme: dark;
+  }
+  :root {
+    color-scheme: light;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

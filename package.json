@@ -2,21 +2,43 @@
   "name": "legaltech-monorepo",
   "version": "0.1.0",
   "private": true,
-  "description": "Управление юридической практикой — монорепозиторий (identity, org, gateway)",
+  "description": "Управление юридической практикой — монорепозиторий (identity, org, gateway, case, agreement, scheduler, comm)",
   "workspaces": [
     "packages/db",
+  "packages/shared",
     "apps/backend/identity",
     "apps/backend/org",
-    "apps/backend/gateway"
+    "apps/backend/gateway",
+    "apps/backend/case",
+    "apps/backend/agreement",
+    "apps/backend/scheduler",
+    "apps/backend/comm",
+    "apps/web",
+    "apps/mobile"
   ],
   "scripts": {
-    "build": "npm run build -w packages/db && npm run build -w apps/backend/identity && npm run build -w apps/backend/org && npm run build -w apps/backend/gateway",
+    "build": "npm run build -w packages/db && npm run build -w apps/backend/identity && npm run build -w apps/backend/org && npm run build -w apps/backend/gateway && npm run build -w apps/backend/case && npm run build -w apps/backend/agreement && npm run build -w apps/backend/scheduler && npm run build -w apps/backend/comm",
     "db:migrate": "npm run migrate:dev -w packages/db",
     "dev:identity": "npm run dev -w apps/backend/identity",
     "dev:org": "npm run dev -w apps/backend/org",
-    "dev:gateway": "npm run dev -w apps/backend/gateway"
+    "dev:gateway": "npm run dev -w apps/backend/gateway",
+    "dev:case": "npm run dev -w apps/backend/case",
+    "dev:agreement": "npm run dev -w apps/backend/agreement",
+    "dev:scheduler": "npm run dev -w apps/backend/scheduler",
+    "dev:comm": "npm run dev -w apps/backend/comm",
+    "dev:web": "npm run dev -w apps/web",
+    "build:web": "npm run build -w apps/web",
+    "typecheck:web": "npm run typecheck -w apps/web",
+    "typecheck:shared": "npm run typecheck -w packages/shared",
+    "typecheck:mobile": "npm run typecheck -w apps/mobile"
   },
   "engines": {
     "node": ">=20"
+  },
+  "allowScripts": {
+    "prisma@6.19.3": true,
+    "@prisma/engines@6.19.3": true,
+    "bcrypt@5.1.1": true,
+    "@prisma/client@6.19.3": true
   }
 }

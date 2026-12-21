@@ -317,7 +317,7 @@ export async function fetchMessage(id: string): Promise<Message> {
 
 export async function sendMessage(payload: {
   toUserId: string;
-  subject: string;
+  subject?: string;
   body: string;
 }): Promise<Message> {
   const { data } = await api.post<{ message: Message }>('/messages', payload);

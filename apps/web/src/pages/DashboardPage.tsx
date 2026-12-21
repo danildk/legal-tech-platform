@@ -104,7 +104,7 @@ export default function DashboardPage() {
               </p>
             </div>
           </div>
-          <Button onClick={() => navigate('/settings?join=1')}>Вступить в организацию</Button>
+          <Button onClick={() => navigate('/profile?join=1')}>Вступить в организацию</Button>
         </section>
       )}
       {org.data !== null && org.data !== undefined && (

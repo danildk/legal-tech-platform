@@ -125,28 +125,46 @@ export default function MessengerPage() {
       ...(inbox.data?.messages ?? []).map((m) => ({ m, incoming: true })),
       ...(sent.data?.messages ?? []).map((m) => ({ m, incoming: false })),
     ];
-    const map = new Map<string, Thread>();
-    for (const { m, incoming } of all) {
-      const user = incoming ? m.fromUser : m.toUser;
-      if (user === null) continue;
-      const unreadAdd = incoming && !m.isRead ? 1 : 0;
-      const existing = map.get(user.id);
-      if (existing === undefined) {
-        map.set(user.id, {
-          peerId: user.id,
-          peerName: user.fullName ?? user.email,
-          last: m,
-          unread: unreadAdd,
-          lastAt: m.createdAt,
-        });
-      } else {
-        existing.unread += unreadAdd;
-        if (m.createdAt > existing.lastAt) {
-          existing.last = m;
-          existing.lastAt = m.createdAt;
-        }
+    // Внутри useMemo для threads
+const map = new Map<string, Thread>();
+
+for (const { m, incoming } of all) {
+  // КЛЮЧЕВОЕ ИСПРАВЛЕНИЕ: Для ветки "сам с собой" всегда используем userId текущего юзера
+  // Это гарантирует, что входящее и исходящее сообщение сольются в одну ветку
+  const peerId = incoming ? m.fromUser?.id : m.toUser?.id;
+  
+  if (!peerId) continue;
+
+  const unreadAdd = incoming && !m.isRead ? 1 : 0;
+  const existing = map.get(peerId);
+
+  if (existing === undefined) {
+    map.set(peerId, {
+      peerId,
+      peerName: incoming 
+        ? (m.fromUser?.fullName ?? m.fromUser?.email ?? 'Неизвестный') 
+        : (m.toUser?.fullName ?? m.toUser?.email ?? 'Неизвестный'),
+      last: m,
+      unread: unreadAdd,
+      lastAt: m.createdAt,
+    });
+  } else {
+    // Обновляем счетчик непрочитанных
+    existing.unread += unreadAdd;
+    
+    // Обновляем последнее сообщение только если оно новее
+    if (m.createdAt > existing.lastAt) {
+      existing.last = m;
+      existing.lastAt = m.createdAt;
+      // Обновляем имя, если оно было пустым или изменилось
+      if (!existing.peerName || existing.peerName === 'Неизвестный') {
+         existing.peerName = incoming 
+           ? (m.fromUser?.fullName ?? m.fromUser?.email) 
+           : (m.toUser?.fullName ?? m.toUser?.email);
       }
     }
+  }
+}
     return [...map.values()].sort((a, b) => b.lastAt.localeCompare(a.lastAt));
   }, [inbox.data, sent.data]);
 

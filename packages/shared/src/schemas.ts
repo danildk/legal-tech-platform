@@ -206,15 +206,11 @@ export const updateTaskSchema = z.object({
 export const createMessageSchema = z.object({
   toUserId: z.string({ required_error: 'Выберите получателя' }).uuid('Выберите получателя'),
   subject: z
-    .string({ required_error: 'Введите тему сообщения' })
+    .string()
     .trim()
-    .min(1, 'Введите тему сообщения')
-    .max(200, 'Тема сообщения слишком длинная'),
-  body: z
-    .string({ required_error: 'Введите текст сообщения' })
-    .trim()
-    .min(1, 'Введите текст сообщения')
-    .max(100_000, 'Текст сообщения слишком длинный'),
+    .max(200, 'Тема сообщения слишком длинная')
+    .optional()
+    .default(''),
 });
 
 // --- Вывод типов форм -------------------------------------------------------------------
